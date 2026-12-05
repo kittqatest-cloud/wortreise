@@ -1,0 +1,5 @@
+.claude/
+voice-samples/
+phrases.jsonl
+node_modules/
+__pycache__/
