@@ -2,88 +2,7 @@
 
 // Menus: title, map, world, finger school, album, wardrobe and the parent panel.
 
-const wordKey = (world, noun) => `${world.id}:${noun}`;
-
-function pickWords(world, stage) {
-  const maxLength = stage === 1 ? 5 : stage === 2 ? 9 : 99;
-  const pool = world.words.filter(([, noun]) => noun.length <= maxLength);
-  const known = ([, noun]) => state.words[wordKey(world, noun)] || 0;
-  return shuffle(pool).sort((a, b) => known(a) - known(b)).slice(0, WORDS_PER_ROUND);
-}
-
-function startStage(world, stage) {
-  const words = pickWords(world, stage);
-  const items = words.map(([article, noun, emoji]) => {
-    const typeArticle = stage === 3;
-    return {
-      target: typeArticle ? `${article} ${noun}` : noun,
-      say: `${article} ${noun}`,
-      emoji, article, typeArticle,
-      hint: stage === 1 ? 'always' : stage === 2 ? 'later' : 'hidden',
-      strict: stage === 3 && state.settings.shiftNouns,
-      key: wordKey(world, noun),
-      level: stage
-    };
-  });
-  go(playScreen({
-    sceneId: world.id,
-    title: `${world.title} ${'★'.repeat(stage)}`,
-    items,
-    onBack: () => go(worldScreen(world)),
-    onFinish: ({ stars }) => {
-      const before = totalStars();
-      const id = `${world.id}:${stage}`;
-      state.stages[id] = Math.max(state.stages[id] || 0, stars);
-      save();
-      go(resultScreen({
-        sceneId: world.id, title: world.title, stars, before,
-        icons: items.map((i) => i.emoji),
-        again: () => startStage(world, stage),
-        next: stage < 3 ? () => startStage(world, stage + 1) : null,
-        nextLabel: 'Nächste Stufe',
-        home: () => go(mapScreen())
-      }));
-    }
-  }));
-}
-
-function lessonItems(lesson) {
-  const withWord = (w) => ({ target: w, say: w, hint: 'always', strict: Boolean(lesson.shift) });
-  if (lesson.shift) return shuffle(lesson.words).slice(0, 6).map(withWord);
-  const fresh = [...lesson.keys];
-  const learned = [...LESSONS.slice(0, lesson.id).map((l) => l.keys).join('')];
-  const drills = fresh.map((c) => c.repeat(3));
-  drills.push(fresh.length === 2 ? fresh[0] + fresh[1] + fresh[0] + fresh[1] : fresh.join(''));
-  const mixes = lesson.words.length ? 2 : 5;
-  for (let i = 0; i < mixes; i++) drills.push(shuffle([pick(fresh), pick(fresh), pick(learned), pick(learned)]).join(''));
-  const drillItems = drills.map((d) => ({ target: d, hint: 'always' }));
-  return drillItems.concat(shuffle(lesson.words).slice(0, 5).map(withWord));
-}
-
-function startLesson(lesson) {
-  const items = lessonItems(lesson);
-  go(playScreen({
-    sceneId: 'sky',
-    title: `Fingerschule ${lesson.id}: ${lesson.title}`,
-    items,
-    intro: { title: lesson.title, keys: lesson.keys, note: lesson.note },
-    onBack: () => go(schoolScreen()),
-    onFinish: ({ stars }) => {
-      const before = totalStars();
-      state.lessons[lesson.id] = Math.max(state.lessons[lesson.id] || 0, stars);
-      save();
-      const next = LESSONS.find((l) => l.id === lesson.id + 1);
-      go(resultScreen({
-        sceneId: 'sky', title: lesson.title, stars, before,
-        icons: ['🌟', '🎈', '🌸', '🎀', '🌟'],
-        again: () => startLesson(lesson),
-        next: next ? () => startLesson(next) : null,
-        nextLabel: 'Nächste Lektion',
-        home: () => go(schoolScreen())
-      }));
-    }
-  }));
-}
+const worldStars = (w) => STAGES.reduce((n, s) => n + (state.stages[`${w.id}:${s.n}`] || 0), 0);
 
 function titleScreen() {
   const view = el(`<section class="screen title">
@@ -115,8 +34,41 @@ function titleScreen() {
   };
 }
 
+function planPanel() {
+  const plan = todayPlan();
+  const all = plan.done.every(Boolean);
+  const giftText = plan.gift
+    ? plan.gift.visitor ? `${plan.gift.visitor[2]} ${plan.gift.visitor[1]} ist eingezogen!` : '3 Bonussterne ⭐'
+    : 'Ein Geschenk wartet';
+  return `<section class="today ${all ? 'all' : ''}">
+    <h2>Heute</h2>
+    <div class="plan">
+      ${plan.kinds.map((k, i) => `
+        <button type="button" class="plan-tile ${plan.done[i] ? 'done' : ''}" data-act="plan:${k}" style="--i:${i}">
+          <span class="plan-icon">${plan.done[i] ? '✓' : PLAN_INFO[k].icon}</span>
+          <b>${PLAN_INFO[k].title}</b>
+        </button>`).join('')}
+      <div class="plan-gift ${all ? 'open' : ''}"><span>${all ? '🎉' : '🎁'}</span><em>${giftText}</em></div>
+    </div>
+  </section>`;
+}
+
+function rewardBanner() {
+  const r = state.reward;
+  if (!r) return '';
+  const done = r.count >= r.goal;
+  return `<section class="reward ${done ? 'done' : ''}">
+    <span class="reward-icon">${done ? '🏆' : '🎁'}</span>
+    <div><b>${escapeHtml(r.text)}</b>
+      <em>${done ? 'Geschafft! Zeig es Mama oder Papa.' : `Noch ${r.goal - r.count} Runden mit drei Sternen`}</em>
+      <span class="reward-dots">${Array.from({ length: r.goal }, (_, i) => `<i class="${i < r.count ? 'on' : ''}"></i>`).join('')}</span>
+    </div>
+  </section>`;
+}
+
 function mapScreen() {
-  const worldStars = (w) => STAGES.reduce((n, s) => n + (state.stages[`${w.id}:${s.n}`] || 0), 0);
+  const due = dueWords().length;
+  const gameTile = (id, extra = '') => `<button type="button" class="extra game" data-act="game:${id}"><span>${GAMES[id].icon}</span><b>${GAMES[id].title}</b><em>${extra || GAMES[id].note}</em></button>`;
   const view = el(`<section class="screen map">
     <div class="backdrop">${scene('sky')}</div>
     <header class="bar">
@@ -127,16 +79,22 @@ function mapScreen() {
       <button type="button" class="round" data-act="full" aria-label="Vollbild">⛶</button>
     </header>
     <div class="scroll">
+      <div class="top-row">${planPanel()}${rewardBanner()}</div>
       <div class="worlds">
         ${WORLDS.map((w, i) => `
           <button type="button" class="world" data-act="world:${w.id}" style="--tint:${w.tint};--i:${i}">
             <span class="world-art">${scene(w.id, '150 40 900 560')}</span>
             <span class="world-icon">${w.icon}</span>
             <span class="world-name">${w.title}</span>
-            <span class="mini-stars">${starRow(worldStars(w), 9)}</span>
+            <span class="mini-stars">${starRow(worldStars(w), 12)}</span>
           </button>`).join('')}
       </div>
       <div class="extras">
+        ${gameTile('artikel')}
+        ${gameTile('diktat')}
+        ${gameTile('gross')}
+        ${gameTile('exam', `🥇 × ${state.gold || 0}`)}
+        <button type="button" class="extra review" data-act="review"><span>🔁</span><b>Wiederholen</b><em>${due ? `${due} Wörter heute` : 'Heute nichts fällig'}</em></button>
         <button type="button" class="extra school" data-act="school"><span>✋</span><b>Fingerschule</b><em>${Object.keys(state.lessons).length} / ${LESSONS.length}</em></button>
         <button type="button" class="extra soap-link" data-act="bubbles"><span>🫧</span><b>Seifenblasen</b><em>Finde die Taste</em></button>
         <button type="button" class="extra parents" aria-label="Для родителей: удерживайте"><span>⚙️</span><b>Для родителей</b><em>удерживайте</em></button>
@@ -160,6 +118,9 @@ function mapScreen() {
     cleanup: release,
     onClick(act) {
       if (act.startsWith('world:')) go(worldScreen(WORLDS.find((w) => w.id === act.slice(6))));
+      else if (act.startsWith('plan:')) startKind(act.slice(5));
+      else if (act.startsWith('game:')) startKind(act.slice(5));
+      else if (act === 'review') startReview();
       else if (act === 'school') go(schoolScreen());
       else if (act === 'bubbles') go(bubbleMenu());
       else if (act === 'album') go(albumScreen(WORLDS[0].id));
@@ -175,7 +136,7 @@ function mapScreen() {
 }
 
 function worldScreen(world) {
-  const open = (n) => state.settings.unlockAll || n === 1 || Boolean(state.stages[`${world.id}:${n - 1}`]);
+  const open = (s) => state.settings.unlockAll || s.n === 1 || Boolean(state.stages[`${world.id}:${s.after || s.n - 1}`]);
   const collected = world.words.filter(([, noun]) => state.words[wordKey(world, noun)]).length;
   const view = el(`<section class="screen world-view">
     <div class="backdrop">${scene(world.id)}</div>
@@ -188,8 +149,8 @@ function worldScreen(world) {
       <div class="world-buddy"><div class="say-bubble show">${world.intro}</div>${flimmi('idle', state.outfit)}</div>
       <div class="stages">
         ${STAGES.map((s) => `
-          <button type="button" class="stage-card" data-act="stage:${s.n}" aria-disabled="${!open(s.n)}" style="--tint:${world.tint};--i:${s.n}">
-            <span class="num">${open(s.n) ? s.n : '🔒'}</span>
+          <button type="button" class="stage-card" data-act="stage:${s.n}" aria-disabled="${!open(s)}" style="--tint:${world.tint};--i:${s.n}">
+            <span class="num">${open(s) ? s.n : '🔒'}</span>
             <b>${s.title}</b>
             <em>${s.text}</em>
             <span class="mini-stars">${starRow(state.stages[`${world.id}:${s.n}`] || 0)}</span>
@@ -197,7 +158,7 @@ function worldScreen(world) {
       </div>
     </div>
   </section>`);
-  const choose = (n) => { if (open(n)) startStage(world, n); };
+  const choose = (n) => { if (open(STAGES[n - 1])) startStage(world, n); };
   return {
     el: view,
     say: world.intro,
@@ -208,7 +169,7 @@ function worldScreen(world) {
     },
     onKey(input) {
       if (input.type === 'esc') go(mapScreen());
-      if (input.type === 'enter') choose(STAGES.map((s) => s.n).filter(open).pop());
+      if (input.type === 'enter') choose(STAGES.filter((s) => s.n < 4 && open(s)).pop().n);
     }
   };
 }
@@ -278,37 +239,44 @@ function bubbleMenu() {
   };
 }
 
-function albumScreen(worldId) {
-  const world = WORLDS.find((w) => w.id === worldId);
+function albumScreen(pageId) {
+  const visitors = pageId === 'visitors';
+  const world = WORLDS.find((w) => w.id === pageId);
+  const caught = VISITORS.filter(([, n]) => state.visitors[n]).length;
+  const sticker = (article, noun, emoji, i, owned, level) => (owned
+    ? `<button type="button" class="sticker" data-act="word:${i}" style="--tilt:${((i * 37) % 7) - 3}deg"><span class="emoji">${emoji}</span><span class="label art-${article}"><small>${article}</small> ${noun}</span>${level ? `<span class="mini-stars">${starRow(level)}</span>` : ''}</button>`
+    : `<div class="sticker empty"><span class="emoji">${emoji}</span><span class="label">?</span></div>`);
+  const entries = visitors ? VISITORS : world.words;
   const view = el(`<section class="screen album">
-    <div class="backdrop">${scene(world.id)}</div>
+    <div class="backdrop">${scene(visitors ? 'zoo' : world.id)}</div>
     <header class="bar">
       <button type="button" class="round" data-act="back" aria-label="Zurück">←</button>
       <div class="bar-title">📒 Mein Album</div>
-      <div class="tabs">${WORLDS.map((w) => `<button type="button" class="tab ${w.id === worldId ? 'on' : ''}" data-act="tab:${w.id}" aria-label="${w.title}">${w.icon}</button>`).join('')}</div>
+      <div class="tabs">
+        ${WORLDS.map((w) => `<button type="button" class="tab ${w.id === pageId ? 'on' : ''}" data-act="tab:${w.id}" aria-label="${w.title}">${w.icon}</button>`).join('')}
+        <button type="button" class="tab ${visitors ? 'on' : ''}" data-act="tab:visitors" aria-label="Besuch">🐾</button>
+      </div>
     </header>
     <div class="scroll">
       <div class="page">
-        <h2>${world.title}</h2>
+        <h2>${visitors ? `Besuch <small>${caught} / ${VISITORS.length} · 🥇 × ${state.gold || 0}</small>` : world.title}</h2>
+        ${visitors ? '<p class="page-note">Manchmal kommt beim Spielen ein Gast vorbei. Schreib seinen Namen, dann zieht er hier ein.</p>' : ''}
         <div class="stickers">
-          ${world.words.map(([article, noun, emoji], i) => {
-            const level = state.words[wordKey(world, noun)] || 0;
-            return level
-              ? `<button type="button" class="sticker" data-act="word:${i}" style="--tilt:${((i * 37) % 7) - 3}deg"><span class="emoji">${emoji}</span><span class="label art-${article}"><small>${article}</small> ${noun}</span><span class="mini-stars">${starRow(level)}</span></button>`
-              : `<div class="sticker empty"><span class="emoji">${emoji}</span><span class="label">?</span></div>`;
-          }).join('')}
+          ${entries.map(([article, noun, emoji], i) => (visitors
+            ? sticker(article, noun, emoji, i, state.visitors[noun], 0)
+            : sticker(article, noun, emoji, i, state.words[wordKey(world, noun)], state.words[wordKey(world, noun)]))).join('')}
         </div>
       </div>
     </div>
   </section>`);
   return {
     el: view,
-    say: worldId === WORLDS[0].id ? LINES.album : '',
+    say: pageId === WORLDS[0].id ? LINES.album : '',
     onClick(act, button) {
       if (act === 'back') go(mapScreen());
       else if (act.startsWith('tab:')) go(albumScreen(act.slice(4)));
       else if (act.startsWith('word:')) {
-        const [article, noun] = world.words[Number(act.slice(5))];
+        const [article, noun] = entries[Number(act.slice(5))];
         Sound.speak(`${article} ${noun}`, true);
         button.classList.remove('wiggle');
         void button.offsetWidth;
@@ -360,9 +328,15 @@ function wardrobeScreen() {
 function parentScreen() {
   const s = state.settings;
   const toggle = (id, text) => `<label class="toggle"><input type="checkbox" id="set-${id}" data-set="${id}" ${s[id] ? 'checked' : ''}><span>${text}</span></label>`;
-  const allWords = WORLDS.reduce((n, w) => n + w.words.length, 0);
+  const total = WORLDS.reduce((n, w) => n + w.words.length, 0);
   const accuracy = state.hits ? Math.round((state.hits / (state.hits + state.errors)) * 100) : null;
   const hard = Object.entries(state.misses).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const tracked = allWords().filter((w) => state.boxes[w.key]);
+  const groups = { strong: [], mixed: [], weak: [] };
+  tracked.forEach((w) => groups[strength(w.key)].push(w));
+  const named = (list) => list.map((w) => `${w.entry[0]} ${w.entry[1]}`).join(', ');
+  const art = state.articles.all ? Math.round((state.articles.ok / state.articles.all) * 100) : null;
+  const r = state.reward;
   const view = el(`<section class="screen parent" lang="ru">
     <header class="bar">
       <button type="button" class="round" data-act="back" aria-label="Назад">←</button>
@@ -371,11 +345,38 @@ function parentScreen() {
     <div class="scroll">
       <div class="sheet">
         <section>
+          <h3>Как идут дела</h3>
+          ${tracked.length ? `
+          <div class="levels">
+            <div class="lvl strong"><b>${groups.strong.length}</b><span>знает уверенно</span></div>
+            <div class="lvl mixed"><b>${groups.mixed.length}</b><span>стоит повторить</span></div>
+            <div class="lvl weak"><b>${groups.weak.length}</b><span>разобрать вместе</span></div>
+          </div>
+          ${groups.weak.length ? `<p><b>Разобрать вместе:</b> ${escapeHtml(named(groups.weak))}</p>` : ''}
+          ${groups.mixed.length ? `<p><b>Повторить:</b> ${escapeHtml(named(groups.mixed))}</p>` : ''}
+          <p>Сегодня на повторение: <b>${dueWords().length}</b> слов. Слово с ошибкой возвращается завтра, без ошибок — через 3 дня, неделю, две недели и месяц.</p>`
+          : '<p>Пока нет данных: они появятся после первых раундов.</p>'}
+          <p>Артикли в игре «Der, die oder das?»: <b>${art === null ? 'ещё не играла' : `${art}% с первого раза`}</b>. Золотых медалей за «Prüfung»: <b>${state.gold || 0}</b>.</p>
+        </section>
+        <section>
+          <h3>Награда</h3>
+          ${r ? `<p>Сейчас: <b>${escapeHtml(r.text)}</b>, выполнено ${Math.min(r.count, r.goal)} из ${r.goal} раундов на три звезды${r.count >= r.goal ? ' 🎉' : ''}.</p>
+            <button type="button" class="btn" data-act="reward-clear">Убрать награду</button>` : '<p>Назначьте настоящую награду своими словами. Ребёнок видит её на карте и кружочки прогресса. Считаются раунды, пройденные на три звезды.</p>'}
+          <label class="select">Награда (видна ребёнку)
+            <input type="text" id="reward-text" maxlength="60" placeholder="Eis essen gehen">
+          </label>
+          <label class="select">Сколько раундов на три звезды
+            <select id="reward-goal">${[3, 5, 7, 10, 15, 20].map((n) => `<option value="${n}" ${n === 7 ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          </label>
+          <button type="button" class="btn" data-act="reward-set">${r ? 'Заменить награду' : 'Назначить награду'}</button>
+        </section>
+        <section>
           <h3>Настройки</h3>
           ${toggle('effects', 'Звуки')}
-          ${toggle('voice', 'Немецкий голос читает слова')}
-          ${toggle('shiftNouns', 'На уровне «Aus dem Kopf» требовать заглавную букву через Shift')}
-          ${toggle('unlockAll', 'Открыть все уровни, уроки и наряды')}
+          ${toggle('voice', 'Немецкий голос')}
+          ${toggle('keyboard', 'Клавиатура и подсказки на экране (подсветка клавиши и пальца)')}
+          ${toggle('shiftNouns', 'На ступени «Aus dem Kopf» требовать заглавную букву через Shift')}
+          ${toggle('unlockAll', 'Открыть все ступени, уроки и наряды')}
           ${toggle('rest', 'Напоминать об отдыхе после 10 минут набора')}
           <label class="select">Что напечатано на клавишах
             <select id="set-layout" data-set="layout">
@@ -393,11 +394,11 @@ function parentScreen() {
         <section>
           <h3>Проверка голоса</h3>
           <button type="button" class="btn" data-act="voice">Сказать «Guten Morgen»</button>
-          <p class="voices"></p>
+          <p>Все ${VOICE_FILES.size} фраз записаны заранее немецким нейроголосом и звучат одинаково на любом устройстве. Если звука нет, проверьте громкость и беззвучный режим планшета.</p>
         </section>
         <section>
-          <h3>Успехи</h3>
-          <p>Собрано слов: <b>${Object.keys(state.words).length}</b> из ${allWords}. Пройдено уроков: <b>${Object.keys(state.lessons).length}</b> из ${LESSONS.length}.</p>
+          <h3>Статистика</h3>
+          <p>Собрано слов: <b>${Object.keys(state.words).length}</b> из ${total}. Гостей: <b>${VISITORS.filter(([, n]) => state.visitors[n]).length}</b> из ${VISITORS.length}. Пройдено уроков: <b>${Object.keys(state.lessons).length}</b> из ${LESSONS.length}.</p>
           <p>Верных нажатий: <b>${accuracy === null ? 'пока нет данных' : `${accuracy}%`}</b>. Время набора: <b>${Math.round(state.seconds / 60)} мин</b>.</p>
           <p>Чаще всего ошибки на: <b>${hard.length ? hard.map(([c, n]) => `${c === ' ' ? 'пробел' : c.toUpperCase()} (${n})`).join(', ') : 'пока нет данных'}</b></p>
         </section>
@@ -408,12 +409,6 @@ function parentScreen() {
       </div>
     </div>
   </section>`);
-
-  const voices = () => {
-    view.querySelector('.voices').textContent =
-      `Все ${VOICE_FILES.size} фраз записаны заранее немецким нейроголосом и звучат одинаково на любом устройстве. Если звука нет, проверьте громкость и беззвучный режим планшета.`;
-  };
-  voices();
 
   view.addEventListener('change', (e) => {
     const id = e.target.dataset.set;
@@ -428,8 +423,19 @@ function parentScreen() {
     el: view,
     onClick(act, button) {
       if (act === 'back') go(mapScreen());
-      else if (act === 'voice') { voices(); Sound.speak(LINES.test, true); }
-      else if (act === 'reset') {
+      else if (act === 'voice') Sound.speak(LINES.test, true);
+      else if (act === 'reward-set') {
+        const text = view.querySelector('#reward-text').value.trim();
+        if (!text) { toast('Напишите, какая будет награда'); view.querySelector('#reward-text').focus(); return; }
+        state.reward = { text, goal: Number(view.querySelector('#reward-goal').value), count: 0 };
+        save();
+        go(parentScreen());
+        toast('Награда назначена');
+      } else if (act === 'reward-clear') {
+        state.reward = null;
+        save();
+        go(parentScreen());
+      } else if (act === 'reset') {
         if (!armed) {
           armed = true;
           button.textContent = 'Нажмите ещё раз, чтобы стереть';
@@ -452,5 +458,4 @@ function parentScreen() {
 }
 
 applySettings();
-if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
 go(titleScreen());

@@ -12,7 +12,9 @@ const WORLDS = [
       ['die', 'Blume', '🌺'], ['die', 'Muschel', '🐚'], ['der', 'Fisch', '🐠'], ['die', 'Krabbe', '🦀'],
       ['der', 'Delfin', '🐬'], ['die', 'Ananas', '🍍'], ['die', 'Kokosnuss', '🥥'], ['das', 'Boot', '⛵'],
       ['die', 'Schildkröte', '🐢'], ['der', 'Vulkan', '🌋'], ['der', 'Regenbogen', '🌈'], ['der', 'Wal', '🐳'],
-      ['der', 'Oktopus', '🐙'], ['die', 'Gitarre', '🎸']
+      ['der', 'Oktopus', '🐙'], ['die', 'Gitarre', '🎸'],
+      ['der', 'Sonnenschirm', '⛱️'], ['die', 'Sonnenbrille', '🕶️'], ['das', 'Surfbrett', '🏄'], ['die', 'Badehose', '🩳'],
+      ['der', 'Rettungsring', '🛟'], ['die', 'Wassermelone', '🍉']
     ]
   },
   {
@@ -23,7 +25,9 @@ const WORLDS = [
       ['der', 'Honig', '🍯'], ['der', 'Apfel', '🍎'], ['die', 'Banane', '🍌'], ['die', 'Erdbeere', '🍓'],
       ['das', 'Croissant', '🥐'], ['der', 'Pfannkuchen', '🥞'], ['die', 'Waffel', '🧇'], ['der', 'Saft', '🧃'],
       ['die', 'Butter', '🧈'], ['der', 'Tee', '🍵'], ['die', 'Birne', '🍐'], ['die', 'Brezel', '🥨'],
-      ['das', 'Müsli', '🥣'], ['die', 'Orange', '🍊']
+      ['das', 'Müsli', '🥣'], ['die', 'Orange', '🍊'],
+      ['das', 'Spiegelei', '🍳'], ['der', 'Speck', '🥓'], ['die', 'Avocado', '🥑'], ['das', 'Brötchen', '🥯'],
+      ['die', 'Weintraube', '🍇'], ['das', 'Würstchen', '🌭'], ['der', 'Kakao', '☕'], ['die', 'Blaubeere', '🫐']
     ]
   },
   {
@@ -33,7 +37,10 @@ const WORLDS = [
       ['der', 'Kuchen', '🍰'], ['die', 'Torte', '🎂'], ['der', 'Keks', '🍪'], ['die', 'Schokolade', '🍫'],
       ['das', 'Eis', '🍨'], ['der', 'Cupcake', '🧁'], ['der', 'Donut', '🍩'], ['das', 'Bonbon', '🍬'],
       ['der', 'Lolli', '🍭'], ['die', 'Kirsche', '🍒'], ['der', 'Pudding', '🍮'], ['die', 'Kerze', '🕯️'],
-      ['der', 'Löffel', '🥄'], ['das', 'Popcorn', '🍿'], ['der', 'Ballon', '🎈'], ['die', 'Party', '🎉']
+      ['der', 'Löffel', '🥄'], ['das', 'Popcorn', '🍿'], ['der', 'Ballon', '🎈'], ['die', 'Party', '🎉'],
+      ['die', 'Bäckerin', '👩‍🍳'], ['das', 'Mehl', '🌾'], ['der', 'Apfelkuchen', '🥧'], ['die', 'Zitrone', '🍋'],
+      ['die', 'Teekanne', '🫖'], ['die', 'Kuchengabel', '🍴'], ['das', 'Lebkuchenherz', '💝'], ['der', 'Milchshake', '🥤'],
+      ['das', 'Geburtstagsfest', '🥳'], ['die', 'Erdnuss', '🥜']
     ]
   },
   {
@@ -46,7 +53,9 @@ const WORLDS = [
       ['der', 'Vogel', '🐦'], ['der', 'Wolf', '🐺'], ['der', 'Bär', '🐻'], ['der', 'Elefant', '🐘'],
       ['die', 'Giraffe', '🦒'], ['der', 'Affe', '🐵'], ['der', 'Frosch', '🐸'], ['der', 'Igel', '🦔'],
       ['der', 'Fuchs', '🦊'], ['die', 'Eule', '🦉'], ['der', 'Pinguin', '🐧'], ['der', 'Schmetterling', '🦋'],
-      ['die', 'Schnecke', '🐌'], ['die', 'Kuh', '🐮']
+      ['die', 'Schnecke', '🐌'], ['die', 'Kuh', '🐮'],
+      ['das', 'Krokodil', '🐊'], ['das', 'Nashorn', '🦏'], ['die', 'Schlange', '🐍'], ['der', 'Hirsch', '🦌'],
+      ['der', 'Gorilla', '🦍'], ['das', 'Kamel', '🐫']
     ]
   },
   {
@@ -57,7 +66,9 @@ const WORLDS = [
       ['das', 'Kleid', '👗'], ['der', 'Ring', '💍'], ['die', 'Fee', '🧚'], ['das', 'Einhorn', '🦄'],
       ['der', 'Drache', '🐉'], ['die', 'Rose', '🌹'], ['der', 'Schuh', '👠'], ['die', 'Tasche', '👜'],
       ['der', 'Schlüssel', '🔑'], ['der', 'Brief', '💌'], ['das', 'Herz', '💖'], ['der', 'Diamant', '💎'],
-      ['das', 'Geschenk', '🎁'], ['die', 'Schleife', '🎀']
+      ['das', 'Geschenk', '🎁'], ['die', 'Schleife', '🎀'],
+      ['der', 'Zauberstab', '🪄'], ['der', 'Spiegel', '🪞'], ['das', 'Schwert', '🗡️'], ['der', 'Ritter', '🛡️'],
+      ['die', 'Perlenkette', '📿'], ['das', 'Feuerwerk', '🎆']
     ]
   },
   {
@@ -67,16 +78,56 @@ const WORLDS = [
       ['der', 'Stern', '⭐'], ['der', 'Mond', '🌙'], ['die', 'Sonne', '☀️'], ['die', 'Erde', '🌍'],
       ['die', 'Rakete', '🚀'], ['der', 'Planet', '🪐'], ['der', 'Komet', '☄️'], ['die', 'Astronautin', '👩‍🚀'],
       ['das', 'Ufo', '🛸'], ['der', 'Roboter', '🤖'], ['das', 'Teleskop', '🔭'], ['der', 'Satellit', '🛰️'],
-      ['die', 'Galaxie', '🌌'], ['der', 'Außerirdische', '👽'], ['die', 'Nacht', '🌃'], ['die', 'Wolke', '☁️']
+      ['die', 'Galaxie', '🌌'], ['der', 'Außerirdische', '👽'], ['die', 'Nacht', '🌃'], ['die', 'Wolke', '☁️'],
+      ['die', 'Sternschnuppe', '🌠'], ['der', 'Fallschirm', '🪂'], ['der', 'Sonnenaufgang', '🌅'], ['der', 'Vollmond', '🌕'],
+      ['der', 'Blitz', '⚡'], ['das', 'Raumschiff', '🚀']
     ]
   }
 ];
 
 const STAGES = [
-  { n: 1, title: 'Mit Hilfe', text: 'Die Taste leuchtet' },
-  { n: 2, title: 'Allein', text: 'Hilfe kommt nur, wenn du sie brauchst' },
-  { n: 3, title: 'Aus dem Kopf', text: 'Mit der, die, das' }
+  { n: 1, title: 'Abschreiben', text: 'Das Wort steht als Beispiel da' },
+  { n: 2, title: 'Merken', text: 'Das Beispiel verschwindet nach 3 Sekunden' },
+  { n: 3, title: 'Aus dem Kopf', text: 'Nur Bild und Stimme, mit der, die, das' },
+  { n: 4, title: 'Kleine Sätze', text: 'Ganze Sätze mit Punkt', after: 1 }
 ];
+
+// Short sentences per world for stage 4. [sentence, emoji]
+const SENTENCES = {
+  island: [['Der Fisch schwimmt.', '🐠'], ['Die Sonne ist warm.', '☀️'], ['Ich sehe eine Palme.', '🌴'], ['Der Wal ist groß.', '🐳'], ['Die Blume ist rot.', '🌺'], ['Wir spielen am Strand.', '🏖️']],
+  breakfast: [['Ich esse ein Ei.', '🥚'], ['Die Milch ist kalt.', '🥛'], ['Ich mag Honig.', '🍯'], ['Das Brot ist frisch.', '🍞'], ['Mama trinkt Tee.', '🍵'], ['Der Apfel ist rot.', '🍎']],
+  sweets: [['Der Kuchen ist süß.', '🍰'], ['Ich backe Kekse.', '🍪'], ['Das Eis ist kalt.', '🍨'], ['Wir feiern eine Party.', '🎉'], ['Die Torte hat Kerzen.', '🎂'], ['Ich mag Schokolade.', '🍫']],
+  zoo: [['Der Hase hüpft.', '🐰'], ['Die Katze schläft.', '🐱'], ['Der Hund bellt.', '🐶'], ['Der Löwe ist stark.', '🦁'], ['Die Biene summt.', '🐝'], ['Der Frosch springt.', '🐸']],
+  castle: [['Die Prinzessin tanzt.', '👸'], ['Die Krone glänzt.', '👑'], ['Das Schloss ist groß.', '🏰'], ['Der Drache fliegt.', '🐉'], ['Die Fee kann zaubern.', '🧚'], ['Ich trage ein Kleid.', '👗']],
+  space: [['Die Rakete fliegt.', '🚀'], ['Der Mond ist hell.', '🌙'], ['Die Sterne funkeln.', '⭐'], ['Das Ufo landet.', '🛸'], ['Der Roboter winkt.', '🤖'], ['Die Erde ist rund.', '🌍']]
+};
+
+// Surprise guests that sometimes drop in during a round. [article, noun, emoji]
+const VISITORS = [
+  ['der', 'Waschbär', '🦝'], ['das', 'Faultier', '🦥'], ['der', 'Papagei', '🦜'], ['der', 'Flamingo', '🦩'],
+  ['der', 'Pfau', '🦚'], ['der', 'Otter', '🦦'], ['das', 'Lama', '🦙'], ['der', 'Dino', '🦕'],
+  ['der', 'Koala', '🐨'], ['der', 'Panda', '🐼'], ['der', 'Hamster', '🐹'], ['das', 'Küken', '🐥'],
+  ['der', 'Seehund', '🦭'], ['der', 'Marienkäfer', '🐞'], ['das', 'Zebra', '🦓'], ['das', 'Känguru', '🦘'],
+  ['der', 'Tiger', '🐯'], ['das', 'Nilpferd', '🦛'], ['das', 'Eichhörnchen', '🐿️'], ['der', 'Schwan', '🦢']
+];
+
+// "Groß oder klein?": nouns start with a capital, verbs and adjectives do not. [word, emoji]
+const CASE_WORDS = {
+  big: [['Hase', '🐰'], ['Apfel', '🍎'], ['Katze', '🐱'], ['Krone', '👑'], ['Stern', '⭐'], ['Kuchen', '🍰'], ['Blume', '🌺'], ['Fisch', '🐠'],
+    ['Mond', '🌙'], ['Brot', '🍞'], ['Ball', '⚽'], ['Hund', '🐶'], ['Haus', '🏠'], ['Baum', '🌳'], ['Schule', '🏫']],
+  small: [['laufen', '🏃'], ['springen', '🤸'], ['schwimmen', '🏊'], ['tanzen', '💃'], ['singen', '🎤'], ['lesen', '📖'], ['malen', '🎨'], ['schlafen', '😴'],
+    ['essen', '🍽️'], ['trinken', '🥤'], ['rot', '🔴'], ['blau', '🔵'], ['schnell', '⚡'], ['lustig', '😂'], ['kalt', '❄️']]
+};
+
+// Games outside the worlds. `plan` marks the ones the daily plan may suggest.
+const GAMES = {
+  artikel: { title: 'Der, die oder das?', icon: '🎨', note: 'Schreib das richtige Wort' },
+  diktat: { title: 'Hör-Diktat', icon: '👂', note: 'Hören und schreiben' },
+  gross: { title: 'Groß oder klein?', icon: '🔠', note: 'Namenwörter groß' },
+  exam: { title: 'Prüfung', icon: '🏅', note: '10 Wörter, Gold ab 8' }
+};
+const EXAM_SIZE = 10;
+const EXAM_GOLD = 8;
 
 const WORDS_PER_ROUND = 6;
 
@@ -156,7 +207,20 @@ const LINES = {
   bubbles: 'Drücke den Buchstaben, dann platzt die Blase!',
   wardrobe: 'Was ziehe ich heute an?',
   album: 'Das ist dein Album. Tippe auf ein Bild!',
-  test: 'Guten Morgen!'
+  test: 'Guten Morgen!',
+  visitor: 'Oh, wer kommt denn da?',
+  friend: 'Ein neuer Freund für dein Album!',
+  gift: 'Alles für heute geschafft! Hier ist ein Geschenk für dich.',
+  reward: 'Hurra! Zeig das Mama oder Papa!',
+  artikel: 'Der, die oder das? Schreib das richtige Wort.',
+  diktat: 'Hör gut zu und schreib das Wort.',
+  gross: 'Groß oder klein? Namenwörter schreibt man groß.',
+  saetze: 'Schreib den ganzen Satz. Am Ende kommt ein Punkt.',
+  exam: 'Zehn Wörter. Schaffst du die Goldmedaille?',
+  gold: 'Goldmedaille! Du bist super!',
+  almost: 'Fast geschafft! Probier es bald noch einmal.',
+  review: 'Diese Wörter üben wir heute noch einmal.',
+  nothingDue: 'Heute ist nichts zu wiederholen. Wir üben trotzdem ein bisschen.'
 };
 const finishLine = (praise) => `${praise} Du hast es geschafft!`;
 
@@ -179,6 +243,9 @@ function allPhrases() {
   LESSONS.forEach((l) => { set.add(l.note); l.words.forEach((x) => set.add(x)); });
   PRAISE.forEach((p) => set.add(finishLine(p)));
   CHEERS.forEach((p) => set.add(p));
+  VISITORS.forEach(([a, n]) => set.add(`${a} ${n}`));
+  Object.values(SENTENCES).forEach((list) => list.forEach(([s]) => set.add(s)));
+  [...CASE_WORDS.big, ...CASE_WORDS.small].forEach(([w]) => set.add(w));
   'abcdefghijklmnopqrstuvwxyzäöüß,. '.split('').forEach((c) => set.add(letterSay(c)));
   return [...set];
 }
@@ -194,5 +261,5 @@ const OUTFITS = [
 ];
 
 if (typeof module !== 'undefined') {
-  module.exports = { WORLDS, STAGES, LESSONS, KEY_ROWS, FINGER_OF, FINGER_NAMES, OUTFITS, PRAISE, WORDS_PER_ROUND, allPhrases, voiceId };
+  module.exports = { WORLDS, STAGES, LESSONS, KEY_ROWS, FINGER_OF, FINGER_NAMES, OUTFITS, PRAISE, WORDS_PER_ROUND, allPhrases, voiceId, VISITORS, SENTENCES, CASE_WORDS, GAMES, LINES };
 }

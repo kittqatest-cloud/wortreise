@@ -6,8 +6,9 @@ const SAVE_KEY = 'flimmi-wortreise-v1';
 
 function freshState() {
   return {
-    words: {}, stages: {}, lessons: {}, misses: {}, outfit: 'lei', hits: 0, errors: 0, seconds: 0,
-    settings: { effects: true, voice: true, shiftNouns: false, unlockAll: false, rest: true, layout: 'qwerty' }
+    words: {}, stages: {}, lessons: {}, games: {}, misses: {}, outfit: 'lei', hits: 0, errors: 0, seconds: 0,
+    boxes: {}, visitors: {}, gold: 0, bonus: 0, plan: null, reward: null, articles: { ok: 0, all: 0 },
+    settings: { effects: true, voice: true, keyboard: false, shiftNouns: false, unlockAll: false, rest: true, layout: 'qwerty' }
   };
 }
 
@@ -38,12 +39,14 @@ function fingerFor(ch) {
 }
 
 const sum = (obj) => Object.values(obj).reduce((a, b) => a + b, 0);
-const totalStars = () => sum(state.stages) + sum(state.lessons);
+const totalStars = () => sum(state.stages) + sum(state.lessons) + sum(state.games) + (state.bonus || 0);
 const starsFor = (hits, errors) => {
   const rate = errors / Math.max(1, hits + errors);
   return rate <= 0.06 ? 3 : rate <= 0.18 ? 2 : 1;
 };
 const starRow = (n, max = 3) => Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}">★</i>`).join('');
+
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 function el(html) {
   const t = document.createElement('template');
@@ -139,6 +142,8 @@ function readKey(e) {
 }
 
 window.addEventListener('keydown', (e) => {
+  // Text fields (the parents' reward) get their keys as usual.
+  if (e.target && e.target.closest && e.target.closest('input[type="text"], textarea')) return;
   const input = readKey(e);
   if (!input || !active) return;
   e.preventDefault();
@@ -205,7 +210,9 @@ function keyboard(onTap) {
 }
 
 // Lights up the key to press next and the finger that should press it.
+// Without an on-screen keyboard (the default) every call does nothing.
 function fingerGuide(container) {
+  if (!container) return { clear() {}, target() { return ''; }, flash() {} };
   const keyOf = (ch) => [...container.querySelectorAll('.key')].find((k) => k.dataset.ch === ch);
   const fingerOf = (id) => container.querySelector(`.finger[data-finger="${id}"]`);
   const light = (ch) => {

@@ -11,7 +11,7 @@ const voiceDir = path.join(__dirname, 'docs', 'v');
 const voiceIds = fs.existsSync(voiceDir) ? fs.readdirSync(voiceDir).filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4)).sort() : [];
 const voiceList = `// Recorded sentences in docs/v (made by tools/voices.py).\nconst VOICE_FILES = new Set(${JSON.stringify(voiceIds)});\n`;
 
-const scripts = voiceList + ['data.js', 'art.js', 'audio.js', 'core.js', 'play.js', 'screens.js']
+const scripts = voiceList + ['data.js', 'art.js', 'audio.js', 'core.js', 'learn.js', 'play.js', 'games.js', 'screens.js']
   .map((name) => `// ---- ${name} ----\n${src(name).replace(/^'use strict';\s*/, '')}`)
   .join('\n');
 

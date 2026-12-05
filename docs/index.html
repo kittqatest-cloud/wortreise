@@ -335,7 +335,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: radial-gradient(circle, #fff 0 52%, color-mix(in srgb, var(--tint) 22%, #fff) 53% 100%);
   font: clamp(42px, 9.5vh, 86px)/1 var(--emoji);
 }
-.line { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 16px); max-width: 100%; }
+.line { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 1.4vw, 16px); width: 100%; max-width: 100%; }
 .chip {
   flex: none; padding: 6px 14px 4px; border-radius: 14px; color: #fff;
   font: 800 clamp(20px, 3.4vh, 30px)/1.1 var(--display);
@@ -346,28 +346,51 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .art-das { --art: var(--das); }
 .chip.art-der, .chip.art-die, .chip.art-das { background: var(--art); }
 
+/* The model is written like a copybook line; below it the child's own writing line starts empty. */
+.label { min-height: 0; font: 800 clamp(16px, 2.2vh, 20px)/1.2 var(--display); color: var(--accent); text-transform: none; }
+.label:empty { display: none; }
+.model {
+  --size: clamp(30px, min(calc(min(80vw, 760px) / var(--len) * 1.45), 8.5vh), 72px);
+  font: 700 var(--size)/1.15 var(--text); color: var(--ink); letter-spacing: .03em; text-align: center;
+  transition: opacity .6s ease, filter .6s ease; max-width: 100%; overflow-wrap: anywhere;
+}
+.model.none { display: none; }
+.model.gone { opacity: 0; filter: blur(6px); }
+.model .art-der, .model .art-die, .model .art-das { color: var(--art); }
 .word {
-  --t: clamp(24px, min(calc(min(76vw, 700px) / var(--len) - 7px), 9vh), 68px);
-  display: flex; gap: clamp(3px, .5vw, 7px); justify-content: center; min-width: 0;
+  --size: clamp(30px, min(calc(min(80vw, 760px) / var(--len) * 1.45), 8.5vh), 72px);
+  min-width: min(70%, 520px); min-height: calc(var(--size) * 1.35); max-width: 100%;
+  padding: 4px 10px 6px; border-bottom: 5px solid color-mix(in srgb, var(--tint) 55%, #fff);
+  border-radius: 6px; background: repeating-linear-gradient(transparent 0 calc(var(--size) * 1.2), transparent 0);
+  font: 700 var(--size)/1.25 var(--text); color: var(--tint); letter-spacing: .03em;
+  white-space: pre-wrap; text-align: center; overflow-wrap: anywhere;
 }
-.tile {
-  flex: none; width: var(--t); height: calc(var(--t) * 1.22); border-radius: calc(var(--t) * .24);
-  display: grid; place-items: center; background: #f4f0ff; border: 3px solid #e2dafc;
-  font: 700 calc(var(--t) * .7)/1 var(--text); color: #b2a8d8;
-  transition: background .2s ease, color .2s ease, border-color .2s ease;
+.word.miss { animation: shake .36s ease; border-bottom-color: #ff8787; }
+.ch { display: inline-block; animation: ink .25s ease-out; }
+.ch.art { color: var(--art); }
+@keyframes ink { from { transform: translateY(-10px) scale(1.3); opacity: 0; } }
+.caret {
+  position: relative; display: inline-block; width: 4px; height: 1em; margin-left: 2px; vertical-align: -.12em;
+  border-radius: 2px; background: var(--accent); animation: caret 1s steps(1) infinite;
 }
-.tile b { font-weight: 700; transition: opacity .2s ease; }
-.tile.space { width: calc(var(--t) * .62); background: transparent; border-style: dashed; color: #cfc7ee; font-size: calc(var(--t) * .4); }
-.tile.art { color: color-mix(in srgb, var(--art) 55%, #fff); border-color: color-mix(in srgb, var(--art) 35%, #fff); }
-.tile.current { background: #fff; color: var(--ink); border-color: var(--accent); box-shadow: 0 5px 0 #ffd0df; animation: tile-bob 1.1s ease-in-out infinite; }
-.tile.done { background: var(--tint); border-color: transparent; color: #fff; animation: tile-pop .35s cubic-bezier(.3, 1.6, .5, 1); }
-.tile.art.done { background: var(--art); }
-.tile.space.done { background: transparent; border-color: rgba(43, 34, 88, .1); color: transparent; }
-.tile.miss { animation: shake .36s ease; border-color: #ff8787; }
-.word.blind .tile:not(.done):not(.peek) b { opacity: 0; }
-.word.blind .tile.peek:not(.done) b { opacity: .55; }
-@keyframes tile-bob { 50% { transform: translateY(-5px); } }
-@keyframes tile-pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+.caret[data-ghost]::before {
+  content: attr(data-ghost); position: absolute; left: 6px; bottom: -.12em; color: var(--ink); opacity: .28;
+  font: inherit; animation: none;
+}
+@keyframes caret { 50% { background: transparent; } }
+.card.won .word { border-bottom-color: var(--sun); }
+.after { font: 700 clamp(28px, 6vh, 60px)/1.2 var(--text); color: var(--ink); }
+.after:empty { display: none; }
+.options { display: flex; gap: 12px; justify-content: center; }
+.options:empty { display: none; }
+.option {
+  padding: 6px 18px 4px; border-radius: 14px; font: 800 clamp(20px, 3.2vh, 28px)/1.1 var(--display);
+  color: var(--art); background: color-mix(in srgb, var(--art) 12%, #fff); border: 3px solid color-mix(in srgb, var(--art) 40%, #fff);
+  transition: transform .25s ease, background .25s ease, color .25s ease;
+}
+.option.right { background: var(--art); color: #fff; transform: scale(1.15); }
+.card.visitor { box-shadow: 0 0 0 6px #ffd54a, 0 0 40px 10px rgba(255, 213, 74, .55), var(--shadow); }
+.picture .emoji.ear { background: radial-gradient(circle, #fff 0 52%, #ffe3ef 53% 100%); }
 @keyframes shake { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 
 .tip { min-height: 1.3em; font: 700 clamp(15px, 2.3vh, 19px)/1.3 var(--text); color: var(--ink-soft); text-align: center; }
@@ -378,7 +401,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .slot {
   width: clamp(36px, 6vh, 50px); height: clamp(36px, 6vh, 50px); border-radius: 50%;
-  border: 3px dashed rgba(255, 255, 255, .9); background: rgba(255, 255, 255, .35);
+  border: 3px dashed rgba(43, 34, 88, .28); background: rgba(255, 255, 255, .55);
   display: grid; place-items: center; font: clamp(20px, 3.6vh, 30px)/1 var(--emoji);
 }
 .slot.filled { border-style: solid; border-color: var(--paper); background: var(--paper); box-shadow: 0 4px 0 rgba(43, 34, 88, .14); }
@@ -589,6 +612,73 @@ button { font: inherit; color: inherit; cursor: pointer; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
+/* ---------- Without the on-screen keyboard the card takes the room ---------- */
+.no-kbd .stage { padding-bottom: 2vh; }
+.no-kbd .card { flex-basis: 900px; padding-block: clamp(20px, 4vh, 44px); gap: clamp(10px, 2.4vh, 24px); }
+.no-kbd .picture, .no-kbd .picture .emoji { height: clamp(90px, 22vh, 190px); width: clamp(90px, 22vh, 190px); }
+.no-kbd .picture .emoji { font-size: clamp(60px, 15vh, 130px); }
+.no-kbd .model, .no-kbd .word { --size: clamp(34px, min(calc(min(80vw, 820px) / var(--len) * 1.5), 11vh), 92px); }
+.no-kbd .after { font-size: clamp(34px, 9vh, 84px); }
+.no-kbd .shelf { padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+.no-kbd .buddy { width: clamp(110px, 15vw, 200px); }
+.bubbles .sky-area { margin-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- Map: today, reward, games ---------- */
+.top-row { display: flex; gap: 16px; flex-wrap: wrap; max-width: 1120px; margin: 0 auto 18px; }
+.today {
+  flex: 1 1 520px; min-width: 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: rgba(255, 255, 255, .88); border-radius: 26px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(43, 34, 88, .14);
+}
+.today h2 { margin: 0; font: 800 26px/1 var(--display); color: var(--accent); }
+.plan { flex: 1; display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; min-width: 0; }
+.plan-tile {
+  flex: 1 1 120px; display: flex; align-items: center; gap: 10px; border: 0; border-radius: 18px; padding: 8px 12px;
+  background: #f3efff; box-shadow: 0 4px 0 rgba(43, 34, 88, .12); text-align: left;
+  animation: card-in .5s calc(var(--i) * 80ms) cubic-bezier(.2, 1.3, .4, 1) both;
+}
+.plan-tile b { font: 800 17px/1.1 var(--display); }
+.plan-icon { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #fff; font: 22px/1 var(--emoji); }
+.plan-tile.done { background: #d3f9d8; }
+.plan-tile.done .plan-icon { background: #40c057; color: #fff; font: 800 22px/1 var(--display); }
+.plan-gift { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 18px; background: #fff3bf; }
+.plan-gift span { font: 30px/1 var(--emoji); animation: nudge 2s ease-in-out infinite; }
+.plan-gift em { font: 700 14px/1.2 var(--text); font-style: normal; max-width: 150px; }
+.plan-gift.open { background: #ffd8a8; }
+.reward {
+  flex: 1 1 300px; min-width: 0; display: flex; gap: 12px; align-items: center;
+  background: #fff3bf; border-radius: 26px; padding: 12px 18px; box-shadow: 0 6px 0 rgba(43, 34, 88, .14);
+}
+.reward-icon { font: 40px/1 var(--emoji); }
+.reward b { display: block; font: 800 20px/1.15 var(--display); overflow-wrap: anywhere; }
+.reward em { display: block; font: 700 14px/1.3 var(--text); font-style: normal; color: var(--ink-soft); }
+.reward-dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.reward-dots i { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px #e0b400; }
+.reward-dots i.on { background: #ffb800; }
+.reward.done { background: #d3f9d8; }
+.extra.game { background: #ffe3ef; }
+.extra.review { background: #e5dbff; }
+
+/* ---------- Result extras ---------- */
+.score { font: 700 22px/1.2 var(--display); display: flex; align-items: center; gap: 10px; }
+.score b { font-size: 40px; color: var(--accent); }
+.score.gold b { color: #e09b00; }
+.medal { font: 54px/1 var(--emoji); animation: star-in .8s .9s cubic-bezier(.3, 1.8, .5, 1) both; }
+.big-gift, .reward-done { display: flex; align-items: center; gap: 10px; font: 700 18px/1.3 var(--display); text-align: left; }
+.big-gift .gift-icon, .reward-done .gift-icon { font: 38px/1 var(--emoji); }
+.big-gift p, .reward-done p { margin: 0; }
+.reward-done { background: #d3f9d8; }
+.intro-icon { font: 64px/1 var(--emoji); }
+.page h2 small { font: 700 18px/1 var(--text); color: var(--ink-soft); margin-left: 10px; }
+.page-note { margin: -6px 0 16px; font: 700 16px/1.4 var(--text); color: var(--ink-soft); }
+
+/* ---------- Parents ---------- */
+.levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lvl { border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.lvl b { font: 800 28px/1 var(--display); }
+.lvl span { font: 400 14px/1.2 var(--text); }
+.lvl.strong { background: #d3f9d8; } .lvl.mixed { background: #fff3bf; } .lvl.weak { background: #ffe3e3; }
+.select input[type="text"] { font: 400 17px/1.3 var(--text); padding: 8px 10px; border-radius: 12px; border: 2px solid #ddd7f0; color: var(--ink); max-width: 100%; user-select: text; -webkit-user-select: text; }
+
 </style>
 </head>
 <body>
@@ -596,7 +686,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 <script>
 'use strict';
 // Recorded sentences in docs/v (made by tools/voices.py).
-const VOICE_FILES = new Set(["000fbf12","0175eafd","01ce059f","021f2d3c","043bb04d","051e9c0d","07199974","075558e9","08417438","084e3a49","08b9e0d8","09cfeafb","0a743676","0aa154de","0ab49a2f","0cad1b31","0f2b8a9f","0f7bbd40","12602eb7","13254bc4","13494650","144a4dcd","1455c088","1481a962","158027cf","16a9c721","199989bd","1a2556c9","1a56992f","1be41396","1bf8050d","1df85657","1e20fc1a","1f08260d","1f2ad6cc","1ff8fa30","21506cb2","227f803f","230589e3","2442e32c","24a2a4a1","25add0f5","26ba31f6","2718fcec","27be99dc","287ac5f9","28e84e4d","2bdc79fa","2c1d802a","2cb0c5ee","2e22d05f","300a577e","301056f1","303f678a","3182397f","31980a3e","31af887f","31b4557e","35730b24","35778c3e","3721d471","377438f5","385cf780","38afd13b","397eb450","3a0115ae","3a13f8be","3bcc3ecb","3bfa315c","3f77e70a","3fbcdd5f","410b2893","41f233ce","420caa30","432c259c","443e25b5","46676d7b","4b261e5a","4b486149","4c52d5a8","4c73979b","4c92ab77","4d2347b6","4d45c26a","4d522e41","4f46ced7","50553805","5066775f","50b81551","52a5746e","52bb03c1","530b44e9","536ca9cd","54423403","5475ee7e","55181296","56a03931","56a09140","56fde54a","581cc856","58ae900b","58f730c7","590b4e5b","599503ba","5a2c5198","5a9c8845","5ad1b858","5c00e2f2","5d7c9dbd","5dfd9986","5f608e3b","5f7782c6","5f9b9c37","620bcf43","62dd2f94","634c3e7e","63eb293b","665b704f","67011358","67200be9","681f9ef8","68bb8ee0","6bd799a5","6c3f7a14","6eedd012","70a9a4f4","71bf6bdb","71f2efb5","7366abbe","77a9669a","79a399e0","7b05a8df","7d5791ac","7edf6d58","7fe10cf7","800d312c","823ab316","825cae11","82886b46","83806df3","8483129b","8631bf07","89237b51","8b9ef13f","8bdde3dd","8c602ea7","8c6f0a7b","8e4de15a","8f27ba2c","8f7d5052","906e6426","91052cc9","91152ccf","91765c37","94a165c0","9550eab5","9658bc73","9767c255","9953d644","9955a13a","99cd055f","99fb5720","9c05c02c","9dff1f55","9f0bd91e","9f3efe3b","a0ab4a22","a113f88f","a13954bf","a215f7ca","a31fa8c3","a3e6c90c","a4e378dd","a52be030","a57fbd1d","a601d644","a660f40b","a676b905","a751ad0e","a9dd10c6","aba1bb02","ace19b88","ad1806aa","ae67c662","b09c9239","b1b78db0","b2a88b28","b389bf08","b42c0ebf","b460c30f","b6d3f1b6","b8aa7845","b958ce5b","b96281a2","ba7fbd18","bab51bea","bb772689","bc6593a1","be41c0df","be604229","bf21460c","c00bf080","c0ad4d82","c10bf213","c15a8436","c1cd25da","c20bf3a6","c211f1ca","c2644766","c30bf539","c354d1fc","c40bf6cc","c4786ad3","c5f4cabe","c60bf9f2","c680ff91","c68e49fa","c70bfb85","c80bfd18","c84ee765","c90bfeab","ca040198","ca0c003e","ca5360d2","cae3e2bc","cb0c01d1","cb7c177b","cbf41208","cc0c0364","cd0c04f7","ce0c068a","ce1bae35","ce83840a","ceb4cd04","cf0c081d","d00c09b0","d10c0b43","d15bd3b3","d20c0cd6","d30c0e69","d40c0ffc","d47c1411","d50c118f","d53afdc4","d59bf8dd","d60c1322","d6708ecf","d6a7a128","d6e5416d","d70c14b5","d7fee689","d86296d1","d8902a78","d93266f9","d97243e1","da4f123f","da86bba8","dafa7a42","dbe48ed9","dc0c1c94","dc5dd25d","dd0c1e27","df0c214d","e0f4d698","e190a5a9","e25a3049","e27de7d9","e71cad9a","e7e6b5a1","e825b612","e8627586","e8916726","ec42dd8e","ece486a1","ed2602c5","ee9a0672","eec8b820","eef9eb12","f08ea96f","f0c79167","f1b942da","f21be869","f36292a6","f3cfd871","f4e76553","f6113801","f658ed65","f6963338","f6a62358","f7cab3d5","f7fabea8","f8835433","f8e7de69","f9224176","fc51773f","fe87259a"]);
+const VOICE_FILES = new Set(["000fbf12","00fa0b7a","0175eafd","01ce059f","020288a4","021f2d3c","043bb04d","051e9c0d","07199974","073032df","075558e9","07a957da","08417438","084e3a49","08b9e0d8","096d08e0","09cfeafb","0a743676","0aa154de","0ab49a2f","0abdaece","0cad1b31","0f2b8a9f","0f7bbd40","11ebe6d9","12602eb7","13254bc4","134267b1","13494650","144a4dcd","1455c088","1481a962","158027cf","169bbd5b","16a9c721","199989bd","1a2556c9","1a56992f","1aa53dc6","1b0f308b","1be41396","1bf8050d","1bf99e8d","1df85657","1dfa011d","1e20fc1a","1ee37655","1f08260d","1f2ad6cc","1f50f21b","1ff8fa30","203c91c4","21073100","21506cb2","227f803f","22830f50","230589e3","2442e32c","245ce2b4","24a2a4a1","259961a9","25add0f5","26ba31f6","2718fcec","27be99dc","2841c844","287ac5f9","28e84e4d","298452a5","2aba0240","2b110e4d","2bdc79fa","2c1d802a","2cb0c5ee","2e22d05f","2f80f766","300a577e","301056f1","303f678a","3182397f","31980a3e","31af887f","31b4557e","33b51226","33cedb89","343e76be","35730b24","35778c3e","35e61513","3721d471","377438f5","385cf780","38afd13b","397eb450","3a0115ae","3a13f8be","3a9c4391","3bcc3ecb","3bfa315c","3cc87b15","3e8f1292","3ec44d11","3f77e70a","3fbcdd5f","410b2893","411c5bd5","41f233ce","420caa30","432c259c","443e25b5","450190b2","450e1f0e","4580cd9c","46676d7b","46d038a3","47fe10dd","485e4e68","489069d3","4928917e","49b5c27c","49f34f12","4a734c3c","4b261e5a","4b486149","4b9a5473","4c52d5a8","4c73979b","4c92ab77","4d2347b6","4d45c26a","4d522e41","4f26360a","4f46ced7","4ffb9707","4ffbfd05","50553805","5066775f","50b81551","50d7dbf8","510b7c55","52a5746e","52bb03c1","52df82b7","530b44e9","536ca9cd","54423403","5475ee7e","55181296","56a03931","56a09140","56fde54a","581cc856","58ae900b","58f730c7","590b4e5b","599503ba","5a2c5198","5a9c8845","5ad1b858","5b96c9ea","5c00e2f2","5cf3d0eb","5d7c9dbd","5dfd9986","5e22ab84","5e7307f1","5ea13804","5f1085c6","5f608e3b","5f7782c6","5f9b9c37","613cbf71","620bcf43","62dd2f94","634c3e7e","63eb293b","63ee0cf5","646f128e","663a78dd","66531640","665b704f","669f9a64","66dc3c14","67011358","67200be9","67ebacb4","681d30f1","681f9ef8","68bb8ee0","6bd799a5","6c3f7a14","6eedd012","70a9a4f4","70aadc3e","71bf6bdb","71f2efb5","72315fdc","72ca3fd1","7366abbe","745cad9f","76ea3c01","77a9669a","77e404d0","79326abc","79a399e0","7b05a8df","7b36a176","7d5791ac","7edf6d58","7fe10cf7","800d312c","80938685","80f30efe","823ab316","8259c5a0","825cae11","82886b46","83806df3","8483129b","8631bf07","89237b51","8ad6fa51","8b9ef13f","8bdde3dd","8c602ea7","8c6f0a7b","8e4de15a","8f27ba2c","8f4bf5a3","8f7d5052","906db1ad","906e6426","91052cc9","91152ccf","91765c37","91b00f91","94a165c0","9550eab5","9658bc73","96ee4b1b","9767c255","9953d644","9955a13a","99cd055f","99fb5720","9af78960","9b703d84","9c05c02c","9c157cad","9cded71f","9dff1f55","9e70d980","9f0bd91e","9f3efe3b","a0ab4a22","a113f88f","a13954bf","a1ecd79f","a215f7ca","a31fa8c3","a32c6d61","a3670945","a3e6c90c","a4e378dd","a52be030","a57fbd1d","a601d644","a660f40b","a676b905","a751ad0e","a7b0a509","a9dd10c6","aa98137a","ab0306fc","aba1bb02","abfd5595","ace19b88","ad1806aa","ae22d3b4","ae67c662","b069cdbe","b09c9239","b1b78db0","b1e5a999","b2a88b28","b347f37b","b389bf08","b42c0ebf","b460c30f","b6d3f1b6","b8aa7845","b945c3be","b958ce5b","b96281a2","ba7fbd18","bab51bea","bb772689","bba1bf5d","bc6593a1","be41c0df","be604229","bf053490","bf21460c","c00bf080","c0ad4d82","c0b89189","c10bf213","c15a8436","c19f8cb6","c1cd25da","c20437c3","c20bf3a6","c211f1ca","c2644766","c2e095b0","c30bf539","c354d1fc","c40bf6cc","c4786ad3","c5f4cabe","c60bf9f2","c652619f","c680ff91","c68e49fa","c70bfb85","c80bfd18","c84ee765","c90bfeab","ca040198","ca0c003e","ca5360d2","cae3e2bc","cb0c01d1","cb7c177b","cbf41208","cc0c0364","cd0c04f7","cd577dce","ce0c068a","ce1bae35","ce83840a","ceb4cd04","cedd7fdf","cf0c081d","d00c09b0","d10c0b43","d15bd3b3","d20c0cd6","d22e2dfa","d30c0e69","d40c0ffc","d47c1411","d50c118f","d53afdc4","d577f87a","d59bf8dd","d5c513e3","d60c1322","d6708ecf","d6a7a128","d6e5416d","d70c14b5","d7e4abef","d7fee689","d86296d1","d8902a78","d93266f9","d9481af4","d97010e1","d97243e1","d9a04897","da26da11","da4f123f","da86bba8","dafa7a42","db03aad7","dbe48ed9","dc0c1c94","dc5dd25d","dceb49c0","dd0c1e27","dd6ae9dc","df0c214d","e0f4d698","e190a5a9","e25a3049","e27de7d9","e2f6fcef","e70d231e","e71cad9a","e7822eb2","e7e6b5a1","e825b612","e8627586","e8916726","e922781a","eadb38c7","eb1348a0","eb2ea91b","ec42dd8e","ecc59af9","ece486a1","ed2602c5","ee9a0672","eec8b820","eef9eb12","f01a7287","f08ea96f","f0c79167","f1b942da","f21be869","f2a7aac9","f2cc4df4","f32eb25e","f36292a6","f3cfd871","f4a54cf2","f4e76553","f6113801","f658ed65","f6963338","f6a62358","f7cab3d5","f7fabea8","f8835433","f8e7de69","f9224176","fc51773f","fc970d42","fe87259a"]);
 // ---- data.js ----
 // Game content: worlds with German words, finger school lessons, keyboard map.
 // A word is [article, noun, emoji].
@@ -610,7 +700,9 @@ const WORLDS = [
       ['die', 'Blume', '🌺'], ['die', 'Muschel', '🐚'], ['der', 'Fisch', '🐠'], ['die', 'Krabbe', '🦀'],
       ['der', 'Delfin', '🐬'], ['die', 'Ananas', '🍍'], ['die', 'Kokosnuss', '🥥'], ['das', 'Boot', '⛵'],
       ['die', 'Schildkröte', '🐢'], ['der', 'Vulkan', '🌋'], ['der', 'Regenbogen', '🌈'], ['der', 'Wal', '🐳'],
-      ['der', 'Oktopus', '🐙'], ['die', 'Gitarre', '🎸']
+      ['der', 'Oktopus', '🐙'], ['die', 'Gitarre', '🎸'],
+      ['der', 'Sonnenschirm', '⛱️'], ['die', 'Sonnenbrille', '🕶️'], ['das', 'Surfbrett', '🏄'], ['die', 'Badehose', '🩳'],
+      ['der', 'Rettungsring', '🛟'], ['die', 'Wassermelone', '🍉']
     ]
   },
   {
@@ -621,7 +713,9 @@ const WORLDS = [
       ['der', 'Honig', '🍯'], ['der', 'Apfel', '🍎'], ['die', 'Banane', '🍌'], ['die', 'Erdbeere', '🍓'],
       ['das', 'Croissant', '🥐'], ['der', 'Pfannkuchen', '🥞'], ['die', 'Waffel', '🧇'], ['der', 'Saft', '🧃'],
       ['die', 'Butter', '🧈'], ['der', 'Tee', '🍵'], ['die', 'Birne', '🍐'], ['die', 'Brezel', '🥨'],
-      ['das', 'Müsli', '🥣'], ['die', 'Orange', '🍊']
+      ['das', 'Müsli', '🥣'], ['die', 'Orange', '🍊'],
+      ['das', 'Spiegelei', '🍳'], ['der', 'Speck', '🥓'], ['die', 'Avocado', '🥑'], ['das', 'Brötchen', '🥯'],
+      ['die', 'Weintraube', '🍇'], ['das', 'Würstchen', '🌭'], ['der', 'Kakao', '☕'], ['die', 'Blaubeere', '🫐']
     ]
   },
   {
@@ -631,7 +725,10 @@ const WORLDS = [
       ['der', 'Kuchen', '🍰'], ['die', 'Torte', '🎂'], ['der', 'Keks', '🍪'], ['die', 'Schokolade', '🍫'],
       ['das', 'Eis', '🍨'], ['der', 'Cupcake', '🧁'], ['der', 'Donut', '🍩'], ['das', 'Bonbon', '🍬'],
       ['der', 'Lolli', '🍭'], ['die', 'Kirsche', '🍒'], ['der', 'Pudding', '🍮'], ['die', 'Kerze', '🕯️'],
-      ['der', 'Löffel', '🥄'], ['das', 'Popcorn', '🍿'], ['der', 'Ballon', '🎈'], ['die', 'Party', '🎉']
+      ['der', 'Löffel', '🥄'], ['das', 'Popcorn', '🍿'], ['der', 'Ballon', '🎈'], ['die', 'Party', '🎉'],
+      ['die', 'Bäckerin', '👩‍🍳'], ['das', 'Mehl', '🌾'], ['der', 'Apfelkuchen', '🥧'], ['die', 'Zitrone', '🍋'],
+      ['die', 'Teekanne', '🫖'], ['die', 'Kuchengabel', '🍴'], ['das', 'Lebkuchenherz', '💝'], ['der', 'Milchshake', '🥤'],
+      ['das', 'Geburtstagsfest', '🥳'], ['die', 'Erdnuss', '🥜']
     ]
   },
   {
@@ -644,7 +741,9 @@ const WORLDS = [
       ['der', 'Vogel', '🐦'], ['der', 'Wolf', '🐺'], ['der', 'Bär', '🐻'], ['der', 'Elefant', '🐘'],
       ['die', 'Giraffe', '🦒'], ['der', 'Affe', '🐵'], ['der', 'Frosch', '🐸'], ['der', 'Igel', '🦔'],
       ['der', 'Fuchs', '🦊'], ['die', 'Eule', '🦉'], ['der', 'Pinguin', '🐧'], ['der', 'Schmetterling', '🦋'],
-      ['die', 'Schnecke', '🐌'], ['die', 'Kuh', '🐮']
+      ['die', 'Schnecke', '🐌'], ['die', 'Kuh', '🐮'],
+      ['das', 'Krokodil', '🐊'], ['das', 'Nashorn', '🦏'], ['die', 'Schlange', '🐍'], ['der', 'Hirsch', '🦌'],
+      ['der', 'Gorilla', '🦍'], ['das', 'Kamel', '🐫']
     ]
   },
   {
@@ -655,7 +754,9 @@ const WORLDS = [
       ['das', 'Kleid', '👗'], ['der', 'Ring', '💍'], ['die', 'Fee', '🧚'], ['das', 'Einhorn', '🦄'],
       ['der', 'Drache', '🐉'], ['die', 'Rose', '🌹'], ['der', 'Schuh', '👠'], ['die', 'Tasche', '👜'],
       ['der', 'Schlüssel', '🔑'], ['der', 'Brief', '💌'], ['das', 'Herz', '💖'], ['der', 'Diamant', '💎'],
-      ['das', 'Geschenk', '🎁'], ['die', 'Schleife', '🎀']
+      ['das', 'Geschenk', '🎁'], ['die', 'Schleife', '🎀'],
+      ['der', 'Zauberstab', '🪄'], ['der', 'Spiegel', '🪞'], ['das', 'Schwert', '🗡️'], ['der', 'Ritter', '🛡️'],
+      ['die', 'Perlenkette', '📿'], ['das', 'Feuerwerk', '🎆']
     ]
   },
   {
@@ -665,16 +766,56 @@ const WORLDS = [
       ['der', 'Stern', '⭐'], ['der', 'Mond', '🌙'], ['die', 'Sonne', '☀️'], ['die', 'Erde', '🌍'],
       ['die', 'Rakete', '🚀'], ['der', 'Planet', '🪐'], ['der', 'Komet', '☄️'], ['die', 'Astronautin', '👩‍🚀'],
       ['das', 'Ufo', '🛸'], ['der', 'Roboter', '🤖'], ['das', 'Teleskop', '🔭'], ['der', 'Satellit', '🛰️'],
-      ['die', 'Galaxie', '🌌'], ['der', 'Außerirdische', '👽'], ['die', 'Nacht', '🌃'], ['die', 'Wolke', '☁️']
+      ['die', 'Galaxie', '🌌'], ['der', 'Außerirdische', '👽'], ['die', 'Nacht', '🌃'], ['die', 'Wolke', '☁️'],
+      ['die', 'Sternschnuppe', '🌠'], ['der', 'Fallschirm', '🪂'], ['der', 'Sonnenaufgang', '🌅'], ['der', 'Vollmond', '🌕'],
+      ['der', 'Blitz', '⚡'], ['das', 'Raumschiff', '🚀']
     ]
   }
 ];
 
 const STAGES = [
-  { n: 1, title: 'Mit Hilfe', text: 'Die Taste leuchtet' },
-  { n: 2, title: 'Allein', text: 'Hilfe kommt nur, wenn du sie brauchst' },
-  { n: 3, title: 'Aus dem Kopf', text: 'Mit der, die, das' }
+  { n: 1, title: 'Abschreiben', text: 'Das Wort steht als Beispiel da' },
+  { n: 2, title: 'Merken', text: 'Das Beispiel verschwindet nach 3 Sekunden' },
+  { n: 3, title: 'Aus dem Kopf', text: 'Nur Bild und Stimme, mit der, die, das' },
+  { n: 4, title: 'Kleine Sätze', text: 'Ganze Sätze mit Punkt', after: 1 }
 ];
+
+// Short sentences per world for stage 4. [sentence, emoji]
+const SENTENCES = {
+  island: [['Der Fisch schwimmt.', '🐠'], ['Die Sonne ist warm.', '☀️'], ['Ich sehe eine Palme.', '🌴'], ['Der Wal ist groß.', '🐳'], ['Die Blume ist rot.', '🌺'], ['Wir spielen am Strand.', '🏖️']],
+  breakfast: [['Ich esse ein Ei.', '🥚'], ['Die Milch ist kalt.', '🥛'], ['Ich mag Honig.', '🍯'], ['Das Brot ist frisch.', '🍞'], ['Mama trinkt Tee.', '🍵'], ['Der Apfel ist rot.', '🍎']],
+  sweets: [['Der Kuchen ist süß.', '🍰'], ['Ich backe Kekse.', '🍪'], ['Das Eis ist kalt.', '🍨'], ['Wir feiern eine Party.', '🎉'], ['Die Torte hat Kerzen.', '🎂'], ['Ich mag Schokolade.', '🍫']],
+  zoo: [['Der Hase hüpft.', '🐰'], ['Die Katze schläft.', '🐱'], ['Der Hund bellt.', '🐶'], ['Der Löwe ist stark.', '🦁'], ['Die Biene summt.', '🐝'], ['Der Frosch springt.', '🐸']],
+  castle: [['Die Prinzessin tanzt.', '👸'], ['Die Krone glänzt.', '👑'], ['Das Schloss ist groß.', '🏰'], ['Der Drache fliegt.', '🐉'], ['Die Fee kann zaubern.', '🧚'], ['Ich trage ein Kleid.', '👗']],
+  space: [['Die Rakete fliegt.', '🚀'], ['Der Mond ist hell.', '🌙'], ['Die Sterne funkeln.', '⭐'], ['Das Ufo landet.', '🛸'], ['Der Roboter winkt.', '🤖'], ['Die Erde ist rund.', '🌍']]
+};
+
+// Surprise guests that sometimes drop in during a round. [article, noun, emoji]
+const VISITORS = [
+  ['der', 'Waschbär', '🦝'], ['das', 'Faultier', '🦥'], ['der', 'Papagei', '🦜'], ['der', 'Flamingo', '🦩'],
+  ['der', 'Pfau', '🦚'], ['der', 'Otter', '🦦'], ['das', 'Lama', '🦙'], ['der', 'Dino', '🦕'],
+  ['der', 'Koala', '🐨'], ['der', 'Panda', '🐼'], ['der', 'Hamster', '🐹'], ['das', 'Küken', '🐥'],
+  ['der', 'Seehund', '🦭'], ['der', 'Marienkäfer', '🐞'], ['das', 'Zebra', '🦓'], ['das', 'Känguru', '🦘'],
+  ['der', 'Tiger', '🐯'], ['das', 'Nilpferd', '🦛'], ['das', 'Eichhörnchen', '🐿️'], ['der', 'Schwan', '🦢']
+];
+
+// "Groß oder klein?": nouns start with a capital, verbs and adjectives do not. [word, emoji]
+const CASE_WORDS = {
+  big: [['Hase', '🐰'], ['Apfel', '🍎'], ['Katze', '🐱'], ['Krone', '👑'], ['Stern', '⭐'], ['Kuchen', '🍰'], ['Blume', '🌺'], ['Fisch', '🐠'],
+    ['Mond', '🌙'], ['Brot', '🍞'], ['Ball', '⚽'], ['Hund', '🐶'], ['Haus', '🏠'], ['Baum', '🌳'], ['Schule', '🏫']],
+  small: [['laufen', '🏃'], ['springen', '🤸'], ['schwimmen', '🏊'], ['tanzen', '💃'], ['singen', '🎤'], ['lesen', '📖'], ['malen', '🎨'], ['schlafen', '😴'],
+    ['essen', '🍽️'], ['trinken', '🥤'], ['rot', '🔴'], ['blau', '🔵'], ['schnell', '⚡'], ['lustig', '😂'], ['kalt', '❄️']]
+};
+
+// Games outside the worlds. `plan` marks the ones the daily plan may suggest.
+const GAMES = {
+  artikel: { title: 'Der, die oder das?', icon: '🎨', note: 'Schreib das richtige Wort' },
+  diktat: { title: 'Hör-Diktat', icon: '👂', note: 'Hören und schreiben' },
+  gross: { title: 'Groß oder klein?', icon: '🔠', note: 'Namenwörter groß' },
+  exam: { title: 'Prüfung', icon: '🏅', note: '10 Wörter, Gold ab 8' }
+};
+const EXAM_SIZE = 10;
+const EXAM_GOLD = 8;
 
 const WORDS_PER_ROUND = 6;
 
@@ -754,7 +895,20 @@ const LINES = {
   bubbles: 'Drücke den Buchstaben, dann platzt die Blase!',
   wardrobe: 'Was ziehe ich heute an?',
   album: 'Das ist dein Album. Tippe auf ein Bild!',
-  test: 'Guten Morgen!'
+  test: 'Guten Morgen!',
+  visitor: 'Oh, wer kommt denn da?',
+  friend: 'Ein neuer Freund für dein Album!',
+  gift: 'Alles für heute geschafft! Hier ist ein Geschenk für dich.',
+  reward: 'Hurra! Zeig das Mama oder Papa!',
+  artikel: 'Der, die oder das? Schreib das richtige Wort.',
+  diktat: 'Hör gut zu und schreib das Wort.',
+  gross: 'Groß oder klein? Namenwörter schreibt man groß.',
+  saetze: 'Schreib den ganzen Satz. Am Ende kommt ein Punkt.',
+  exam: 'Zehn Wörter. Schaffst du die Goldmedaille?',
+  gold: 'Goldmedaille! Du bist super!',
+  almost: 'Fast geschafft! Probier es bald noch einmal.',
+  review: 'Diese Wörter üben wir heute noch einmal.',
+  nothingDue: 'Heute ist nichts zu wiederholen. Wir üben trotzdem ein bisschen.'
 };
 const finishLine = (praise) => `${praise} Du hast es geschafft!`;
 
@@ -777,6 +931,9 @@ function allPhrases() {
   LESSONS.forEach((l) => { set.add(l.note); l.words.forEach((x) => set.add(x)); });
   PRAISE.forEach((p) => set.add(finishLine(p)));
   CHEERS.forEach((p) => set.add(p));
+  VISITORS.forEach(([a, n]) => set.add(`${a} ${n}`));
+  Object.values(SENTENCES).forEach((list) => list.forEach(([s]) => set.add(s)));
+  [...CASE_WORDS.big, ...CASE_WORDS.small].forEach(([w]) => set.add(w));
   'abcdefghijklmnopqrstuvwxyzäöüß,. '.split('').forEach((c) => set.add(letterSay(c)));
   return [...set];
 }
@@ -792,7 +949,7 @@ const OUTFITS = [
 ];
 
 if (typeof module !== 'undefined') {
-  module.exports = { WORLDS, STAGES, LESSONS, KEY_ROWS, FINGER_OF, FINGER_NAMES, OUTFITS, PRAISE, WORDS_PER_ROUND, allPhrases, voiceId };
+  module.exports = { WORLDS, STAGES, LESSONS, KEY_ROWS, FINGER_OF, FINGER_NAMES, OUTFITS, PRAISE, WORDS_PER_ROUND, allPhrases, voiceId, VISITORS, SENTENCES, CASE_WORDS, GAMES, LINES };
 }
 
 // ---- art.js ----
@@ -1256,8 +1413,9 @@ const SAVE_KEY = 'flimmi-wortreise-v1';
 
 function freshState() {
   return {
-    words: {}, stages: {}, lessons: {}, misses: {}, outfit: 'lei', hits: 0, errors: 0, seconds: 0,
-    settings: { effects: true, voice: true, shiftNouns: false, unlockAll: false, rest: true, layout: 'qwerty' }
+    words: {}, stages: {}, lessons: {}, games: {}, misses: {}, outfit: 'lei', hits: 0, errors: 0, seconds: 0,
+    boxes: {}, visitors: {}, gold: 0, bonus: 0, plan: null, reward: null, articles: { ok: 0, all: 0 },
+    settings: { effects: true, voice: true, keyboard: false, shiftNouns: false, unlockAll: false, rest: true, layout: 'qwerty' }
   };
 }
 
@@ -1288,12 +1446,14 @@ function fingerFor(ch) {
 }
 
 const sum = (obj) => Object.values(obj).reduce((a, b) => a + b, 0);
-const totalStars = () => sum(state.stages) + sum(state.lessons);
+const totalStars = () => sum(state.stages) + sum(state.lessons) + sum(state.games) + (state.bonus || 0);
 const starsFor = (hits, errors) => {
   const rate = errors / Math.max(1, hits + errors);
   return rate <= 0.06 ? 3 : rate <= 0.18 ? 2 : 1;
 };
 const starRow = (n, max = 3) => Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}">★</i>`).join('');
+
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 function el(html) {
   const t = document.createElement('template');
@@ -1389,6 +1549,8 @@ function readKey(e) {
 }
 
 window.addEventListener('keydown', (e) => {
+  // Text fields (the parents' reward) get their keys as usual.
+  if (e.target && e.target.closest && e.target.closest('input[type="text"], textarea')) return;
   const input = readKey(e);
   if (!input || !active) return;
   e.preventDefault();
@@ -1455,7 +1617,9 @@ function keyboard(onTap) {
 }
 
 // Lights up the key to press next and the finger that should press it.
+// Without an on-screen keyboard (the default) every call does nothing.
 function fingerGuide(container) {
+  if (!container) return { clear() {}, target() { return ''; }, flash() {} };
   const keyOf = (ch) => [...container.querySelectorAll('.key')].find((k) => k.dataset.ch === ch);
   const fingerOf = (id) => container.querySelector(`.finger[data-finger="${id}"]`);
   const light = (ch) => {
@@ -1536,11 +1700,132 @@ function restThen(next) {
   Sound.speak(LINES.rest);
 }
 
+// ---- learn.js ----
+// Spaced repetition, the daily plan, the parents' reward and the surprise visitors.
+
+const wordKey = (world, noun) => `${world.id}:${noun}`;
+const allWords = () => WORLDS.flatMap((w) => w.words.map((entry) => ({ world: w, entry, key: wordKey(w, entry[1]) })));
+
+// Local calendar day as a number, so "tomorrow" follows the child's clock.
+function today() {
+  const d = new Date();
+  return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+}
+
+// ---------- Spaced repetition (Leitner boxes 1-5) ----------
+// A word typed cleanly moves up a box and comes back later; a word with a mistake goes back to box 1
+// and returns tomorrow. A word right the very first time starts in box 2, so box 1 only ever holds
+// words that had a mistake.
+const BOX_DAYS = [0, 1, 3, 7, 14, 30];
+
+function recordWord(key, clean) {
+  const old = state.boxes[key] || { box: 1 };
+  const box = clean ? Math.min(5, old.box + 1) : 1;
+  state.boxes[key] = { box, due: today() + BOX_DAYS[box] };
+}
+
+const isDue = (key) => Boolean(state.boxes[key]) && state.boxes[key].due <= today();
+const dueWords = () => allWords().filter((w) => isDue(w.key));
+
+function strength(key) {
+  const b = state.boxes[key];
+  if (!b) return null;
+  return b.box >= 3 ? 'strong' : b.box === 2 ? 'mixed' : 'weak';
+}
+
+// ---------- Daily plan ----------
+const PLAN_ROTATION = ['artikel', 'diktat', 'gross', 'saetze', 'bubbles', 'exam'];
+const PLAN_INFO = {
+  review: { icon: '🔁', title: 'Wiederholen' },
+  world: { icon: '🗺️', title: 'Eine Welt' },
+  lesson: { icon: '✋', title: 'Fingerschule' },
+  saetze: { icon: '✏️', title: 'Kleine Sätze' },
+  bubbles: { icon: '🫧', title: 'Seifenblasen' },
+  artikel: { icon: GAMES.artikel.icon, title: GAMES.artikel.title },
+  diktat: { icon: GAMES.diktat.icon, title: GAMES.diktat.title },
+  gross: { icon: GAMES.gross.icon, title: GAMES.gross.title },
+  exam: { icon: GAMES.exam.icon, title: GAMES.exam.title }
+};
+
+function todayPlan() {
+  const day = today();
+  if (!state.plan || state.plan.day !== day) {
+    const first = dueWords().length >= 3 ? 'review' : 'world';
+    state.plan = { day, kinds: [first, 'lesson', PLAN_ROTATION[day % PLAN_ROTATION.length]], done: [false, false, false], gift: null };
+    save();
+  }
+  return state.plan;
+}
+
+// Marks a finished round in the plan. A world round also counts for "review" and the other way round.
+function markPlan(kind) {
+  const plan = todayPlan();
+  const same = (k) => k === kind || (k === 'world' && kind === 'review') || (k === 'review' && kind === 'world');
+  const i = plan.kinds.findIndex((k, n) => same(k) && !plan.done[n]);
+  if (i < 0) return false;
+  plan.done[i] = true;
+  return plan.done.every(Boolean) && !plan.gift;
+}
+
+// The gift for a finished day: a new visitor if one is left, otherwise three bonus stars.
+function giveGift() {
+  const plan = todayPlan();
+  const free = VISITORS.filter(([, n]) => !state.visitors[n]);
+  if (free.length) {
+    const v = pick(free);
+    state.visitors[v[1]] = true;
+    plan.gift = { visitor: v };
+  } else {
+    state.bonus = (state.bonus || 0) + 3;
+    plan.gift = { stars: 3 };
+  }
+  return plan.gift;
+}
+
+// ---------- After every round ----------
+// Returns what happened beyond the round itself, for the result screen.
+function afterRound(kind, stars) {
+  const events = {};
+  if (markPlan(kind)) events.gift = giveGift();
+  const r = state.reward;
+  if (r && r.count < r.goal && stars === 3) {
+    r.count++;
+    if (r.count >= r.goal) events.reward = r.text;
+  }
+  save();
+  return events;
+}
+
+// ---------- Visitors ----------
+// Sometimes a guest drops into a round. Typing its name puts it into the album.
+function maybeVisitor(items) {
+  const free = VISITORS.filter(([, n]) => !state.visitors[n]);
+  if (!free.length || items.length < 4 || Math.random() > 0.3) return items;
+  const [article, noun, emoji] = pick(free);
+  const at = 2 + Math.floor(Math.random() * (items.length - 2));
+  const guest = { target: noun, say: `${article} ${noun}`, emoji, article, visitor: noun, hint: 'show' };
+  return [...items.slice(0, at), guest, ...items.slice(at)];
+}
+
 // ---- play.js ----
-// The typing round (worlds and finger school), the result screen and the bubble game.
+// The typing round used by every game, the result screen and the bubble game.
 
 // cfg: { sceneId, title, items, intro?, onBack, onFinish(result) }
-// item: { target, say?, emoji?, article?, typeArticle?, hint: 'always'|'later'|'hidden', strict?, key?, level? }
+// item:
+//   target       what has to be typed
+//   say          sentence spoken when the item appears (recorded voice)
+//   emoji        picture; hidePicture keeps it hidden until the word is done (dictation)
+//   article      der/die/das, shown as a coloured chip unless typeArticle (then typed) or options
+//   show         'copy' (the model stays above the line), 'flash' (the model hides after a few
+//                seconds) or 'blind' (no model: picture and voice only)
+//   display      the model text instead of target (Groß oder klein shows it in lower case)
+//   after        plain text after the writing line (the noun in Der, die oder das)
+//   options      shows der / die / das to choose from
+//   strict       capitals need Shift, a missing Shift is only a reminder
+//   caseStrict   exact case, a wrong case counts as a mistake
+//   key, level   word id for the album and the review boxes, and the stage reached
+//   visitor      a surprise guest; finishing it adds the guest to the album
+//   label        small line above the word
 function playScreen(cfg) {
   const t = timers();
   const { items } = cfg;
@@ -1555,18 +1840,22 @@ function playScreen(cfg) {
     <div class="stage">
       <div class="buddy"><div class="say-bubble"></div><div class="buddy-art"></div></div>
       <div class="card">
+        <div class="label"></div>
         <div class="picture"></div>
-        <div class="line"><span class="chip"></span><div class="word"></div></div>
+        <div class="model"></div>
+        <div class="line"><span class="chip"></span><div class="word"></div><span class="after"></span></div>
+        <div class="options"></div>
         <div class="tip"></div>
       </div>
     </div>
     <div class="shelf">${items.map(() => '<span class="slot"></span>').join('')}</div>
-    <div class="deck">
+    ${state.settings.keyboard ? `<div class="deck">
       <div class="hand-wrap">${hand('l')}</div>
       <div class="kbd-slot"></div>
       <div class="hand-wrap">${hand('r')}</div>
-    </div>
+    </div>` : ''}
   </section>`);
+  view.classList.toggle('no-kbd', !state.settings.keyboard);
 
   const $ = (s) => view.querySelector(s);
   const card = $('.card');
@@ -1574,17 +1863,20 @@ function playScreen(cfg) {
   const tip = $('.tip');
   const buddy = $('.buddy-art');
   const bubble = $('.say-bubble');
-  $('.kbd-slot').appendChild(keyboard((ch) => press(ch)));
+  if ($('.kbd-slot')) $('.kbd-slot').appendChild(keyboard((ch) => press(ch)));
   const guide = fingerGuide($('.deck'));
+  const keyHints = () => state.settings.keyboard;
 
   let index = 0;
   let pos = 0;
   let wrong = 0;
   let hits = 0;
   let errors = 0;
+  let itemErrors = 0;
+  let peeked = false;
   let locked = true;
-  let hintTimer = 0;
   let moodTimer = 0;
+  const perItem = [];
 
   function mood(name, text = '') {
     buddy.innerHTML = flimmi(name, state.outfit);
@@ -1594,49 +1886,67 @@ function playScreen(cfg) {
     if (name !== 'idle') moodTimer = t.after(1300, () => mood('idle'));
   }
 
-  const tiles = () => word.querySelectorAll('.tile');
+  const caret = () => word.querySelector('.caret');
 
-  function showHint() {
+  function lightKey() {
     const item = items[index];
-    const name = guide.target(item.target[pos], item.strict);
-    tip.textContent = name;
-    const tile = tiles()[pos];
-    if (tile) tile.classList.add('peek');
+    guide.target(item.target[pos], item.strict || item.caseStrict);
   }
 
+  // Keyboard hints appear only when the parents switched them on.
   function aim() {
     const item = items[index];
-    t.cancel(hintTimer);
     guide.clear();
-    tip.textContent = '';
-    tiles().forEach((tile, i) => tile.classList.toggle('current', i === pos));
-    if (item.hint === 'always') showHint();
-    else hintTimer = t.after(item.hint === 'later' ? 4500 : 9000, showHint);
+    if (keyHints() && item.show !== 'blind') lightKey();
   }
 
   function render() {
     const item = items[index];
     pos = 0;
     wrong = 0;
+    itemErrors = 0;
+    peeked = false;
+    tip.textContent = '';
+    const shown = item.display || item.target;
     const articleLength = item.typeArticle ? item.article.length : 0;
-    $('.picture').innerHTML = item.emoji
-      ? `<span class="emoji">${item.emoji}</span>`
-      : `<span class="badges">${[...new Set(item.target.replace(/[ ]/g, '').toLowerCase())].slice(0, 4).map((c) => `<b class="f-${fingerFor(c)}">${c}</b>`).join('')}</span>`;
+    card.classList.toggle('visitor', Boolean(item.visitor));
+    $('.label').textContent = item.visitor ? 'Besuch! Wer ist das?' : (item.label || '');
+    $('.picture').innerHTML = item.hidePicture
+      ? '<span class="emoji ear">👂</span>'
+      : item.emoji
+        ? `<span class="emoji">${item.emoji}</span>`
+        : `<span class="badges">${[...new Set(item.target.replace(/[ ]/g, '').toLowerCase())].slice(0, 4).map((c) => `<b class="f-${fingerFor(c)}">${c}</b>`).join('')}</span>`;
     const chip = $('.chip');
-    chip.className = `chip ${item.article && !item.typeArticle ? `art-${item.article}` : 'none'}`;
-    chip.textContent = item.article && !item.typeArticle ? item.article : '';
-    word.className = `word ${item.hint === 'hidden' ? 'blind' : ''}`;
-    word.style.setProperty('--len', Math.max(item.target.length, 6));
-    word.innerHTML = [...item.target].map((c, i) => {
-      const cls = ['tile', c === ' ' ? 'space' : '', i < articleLength ? `art art-${item.article}` : ''];
-      return `<span class="${cls.join(' ')}"><b>${c === ' ' ? '␣' : c}</b></span>`;
-    }).join('');
+    const showChip = item.article && !item.typeArticle && !item.options;
+    chip.className = `chip ${showChip ? `art-${item.article}` : 'none'}`;
+    chip.textContent = showChip ? item.article : '';
+    $('.after').textContent = item.after || '';
+    $('.options').innerHTML = item.options
+      ? ['der', 'die', 'das'].map((a) => `<span class="option art-${a}" data-art="${a}">${a}</span>`).join('')
+      : '';
+    // The model is written above, like in a copybook; the line below starts empty and fills as she types.
+    const model = $('.model');
+    model.className = `model ${item.show === 'blind' ? 'none' : ''}`;
+    model.style.setProperty('--len', Math.max(shown.length, 7));
+    model.innerHTML = articleLength
+      ? `<span class="art-${item.article}">${shown.slice(0, articleLength)}</span>${escapeHtml(shown.slice(articleLength))}`
+      : escapeHtml(shown);
+    if (item.show === 'flash') t.after(3200, () => { if (items[index] === item && !card.classList.contains('won')) model.classList.add('gone'); });
+    word.className = 'word';
+    word.style.setProperty('--len', Math.max(item.target.length, 7));
+    word.innerHTML = '<span class="caret"></span>';
     card.classList.remove('won', 'out');
     card.classList.add('in');
     locked = false;
     aim();
-    // The word is said once, when it appears. The child can ask again with 🔊 or Enter.
-    if (item.say) t.after(420, () => Sound.speak(item.say));
+    if (item.visitor) {
+      mood('happy', 'Oh!');
+      t.after(300, () => Sound.speak(LINES.visitor));
+      t.after(2500, () => Sound.speak(item.say));
+    } else if (item.say) {
+      // The word is said once, when it appears. The child can ask again with 🔊 or Enter.
+      t.after(420, () => Sound.speak(item.say));
+    }
     const next = items[index + 1];
     if (next && next.say) Sound.preload([next.say]);
   }
@@ -1668,23 +1978,43 @@ function playScreen(cfg) {
 
   function complete() {
     const item = items[index];
+    const clean = itemErrors === 0 && !peeked;
     locked = true;
-    t.cancel(hintTimer);
     guide.clear();
     tip.textContent = '';
-    tiles().forEach((tile) => tile.classList.remove('current'));
+    caret().remove();
+    $('.model').classList.remove('gone');
     card.classList.add('won');
+    if (item.hidePicture) $('.picture').innerHTML = `<span class="emoji">${item.emoji}</span>`;
+    if (item.options) {
+      view.querySelectorAll('.option').forEach((o) => o.classList.toggle('right', o.dataset.art === item.article));
+      state.articles.all++;
+      if (itemErrors === 0) state.articles.ok++;
+    }
     Sound.word();
-    // Spoken praise after every second word only, so Flimmi does not chatter after each one.
-    const cheer = Sound.cheer();
-    const talk = index % 2 === 1 && index < items.length - 1;
-    mood('happy', cheer);
-    if (talk) t.after(450, () => Sound.speak(cheer));
-    if (item.key) state.words[item.key] = Math.max(state.words[item.key] || 0, item.level);
+    perItem.push({ clean, errors: itemErrors });
+    if (item.key) {
+      recordWord(item.key, clean);
+      if (item.level) state.words[item.key] = Math.max(state.words[item.key] || 0, item.level);
+    }
+    let talk;
+    if (item.visitor) {
+      state.visitors[item.visitor] = true;
+      mood('happy', 'Neuer Freund!');
+      confetti(view, 40);
+      talk = true;
+      t.after(450, () => Sound.speak(LINES.friend));
+    } else {
+      // Spoken praise after every second word only, so Flimmi does not chatter after each one.
+      const cheer = Sound.cheer();
+      talk = index % 2 === 1 && index < items.length - 1;
+      mood('happy', cheer);
+      if (talk) t.after(450, () => Sound.speak(cheer));
+    }
     save();
     view.querySelectorAll('.dots i')[index].classList.add('on');
     t.after(650, flyToShelf);
-    t.after(talk ? 1900 : 1500, () => {
+    t.after(item.visitor ? 2900 : talk ? 1900 : 1500, () => {
       card.classList.remove('in');
       card.classList.add('out');
       t.after(280, () => {
@@ -1699,7 +2029,31 @@ function playScreen(cfg) {
     state.hits += hits;
     state.errors += errors;
     save();
-    cfg.onFinish({ stars: starsFor(hits, errors), hits, errors });
+    cfg.onFinish({ stars: starsFor(hits, errors), hits, errors, perItem, items });
+  }
+
+  function miss(ch, message) {
+    const item = items[index];
+    const want = item.target[pos];
+    errors++;
+    itemErrors++;
+    wrong++;
+    const lower = want.toLowerCase();
+    state.misses[lower] = (state.misses[lower] || 0) + 1;
+    Sound.oops();
+    guide.flash(ch, 'bad');
+    word.classList.remove('miss');
+    void word.offsetWidth;
+    word.classList.add('miss');
+    mood('oops');
+    tip.textContent = message || '';
+    if (keyHints()) lightKey();
+    // Without a visible model the wanted letter shows itself faintly after three tries, so nobody gets stuck.
+    const modelVisible = item.show === 'copy' || (item.show === 'flash' && !$('.model').classList.contains('gone'));
+    if (!modelVisible && wrong >= 3) {
+      caret().dataset.ghost = want === ' ' ? '␣' : want;
+      peeked = true;
+    }
   }
 
   function press(ch) {
@@ -1707,43 +2061,37 @@ function playScreen(cfg) {
     const item = items[index];
     const want = item.target[pos];
     const same = ch.toLowerCase() === want.toLowerCase();
-    const needsShift = item.strict && want !== want.toLowerCase();
-    const tile = tiles()[pos];
 
-    if (same && needsShift && ch !== want) {
-      guide.target(want, true);
+    if (same && item.caseStrict && ch !== want) {
+      miss(ch, want === want.toUpperCase() ? 'Groß! Halte ⇧ Shift.' : 'Klein! Ohne Shift.');
+      return;
+    }
+    if (same && item.strict && want !== want.toLowerCase() && ch !== want) {
       tip.textContent = 'Halte ⇧ Shift gedrückt';
       Sound.oops();
       return;
     }
-    if (same) {
-      hits++;
-      Sound.key(pos);
-      guide.flash(want, 'good');
-      tile.classList.remove('current', 'peek', 'miss');
-      tile.classList.add('done');
-      sparkle(view, tile);
-      pos++;
-      wrong = 0;
-      if (pos >= item.target.length) complete();
-      else aim();
-      return;
-    }
-    errors++;
-    wrong++;
-    const lower = want.toLowerCase();
-    state.misses[lower] = (state.misses[lower] || 0) + 1;
-    Sound.oops();
-    guide.flash(ch, 'bad');
-    tile.classList.remove('miss');
-    void tile.offsetWidth;
-    tile.classList.add('miss');
-    mood('oops');
-    if (item.hint !== 'hidden' || wrong >= 2) {
-      t.cancel(hintTimer);
-      showHint();
-    }
+    if (!same) { miss(ch); return; }
+
+    hits++;
+    Sound.key(pos);
+    guide.flash(want, 'good');
+    tip.textContent = '';
+    const articleLength = item.typeArticle ? item.article.length : 0;
+    const typed = el(`<span class="ch ${pos < articleLength ? `art art-${item.article}` : ''}"></span>`);
+    typed.textContent = want;
+    caret().before(typed);
+    delete caret().dataset.ghost;
+    word.classList.remove('miss');
+    sparkle(view, typed);
+    pos++;
+    wrong = 0;
+    if (pos >= item.target.length) complete();
+    else aim();
   }
+
+  // Read-only view of the round for testing in the browser console.
+  view.round = { items, get index() { return index; }, get pos() { return pos; } };
 
   mood('idle');
   if (cfg.intro) {
@@ -1751,6 +2099,7 @@ function playScreen(cfg) {
       <div class="panel intro">
         <h2>${cfg.intro.title}</h2>
         ${cfg.intro.keys ? `<div class="badges big">${[...cfg.intro.keys].map((c) => `<b class="f-${fingerFor(c)}">${c}</b>`).join('')}</div>` : ''}
+        ${cfg.intro.icon ? `<div class="intro-icon">${cfg.intro.icon}</div>` : ''}
         <p>${cfg.intro.note}</p>
         <button type="button" class="btn primary" data-act="start">Los!</button>
         <span class="hint-key">oder Leertaste</span>
@@ -1758,7 +2107,7 @@ function playScreen(cfg) {
     </div>`);
     view.appendChild(overlay);
     card.classList.add('out');
-    t.after(300, () => Sound.speak(cfg.intro.note));
+    t.after(300, () => Sound.speak(cfg.intro.say || cfg.intro.note));
   } else {
     t.after(250, render);
   }
@@ -1795,18 +2144,37 @@ function playScreen(cfg) {
   };
 }
 
-// cfg: { sceneId, title, stars, icons, before, again, next?, nextLabel?, home }
+// Stores a finished round, updates the day plan and the reward, then shows the result.
+// opts: { kind, store(stars)?, stars, line?, extra?, ...resultScreen cfg }
+function roundDone(opts) {
+  const before = totalStars();
+  if (opts.store) opts.store(opts.stars);
+  const events = afterRound(opts.kind, opts.stars);
+  save();
+  go(resultScreen({ ...opts, before, events }));
+}
+
+// cfg: { sceneId, title, stars, icons, before, events, extra?, line?, again, next?, nextLabel?, home }
 function resultScreen(cfg) {
   const t = timers();
   const fresh = OUTFITS.filter((o) => o.stars > cfg.before && o.stars <= totalStars());
   const praise = pick(PRAISE);
+  const events = cfg.events || {};
+  const gift = events.gift
+    ? `<div class="gift big-gift"><span class="gift-icon">🎁</span><p>${events.gift.visitor
+      ? `Geschenk für heute: <b>${events.gift.visitor[2]} ${events.gift.visitor[0]} ${events.gift.visitor[1]}</b> zieht in dein Album!`
+      : 'Geschenk für heute: <b>3 Bonussterne ⭐</b>'}</p></div>`
+    : '';
+  const reward = events.reward ? `<div class="gift reward-done"><span class="gift-icon">🏆</span><p>Geschafft: <b>${escapeHtml(events.reward)}</b>! Zeig es Mama oder Papa.</p></div>` : '';
   const view = el(`<section class="screen result">
     <div class="backdrop">${scene(cfg.sceneId)}</div>
     <div class="panel party">
       <h1>${praise}</h1>
       <div class="big-stars">${starRow(cfg.stars)}</div>
+      ${cfg.extra || ''}
       <div class="parade">${cfg.icons.map((e, i) => `<span style="--i:${i}">${e}</span>`).join('')}</div>
       ${fresh.length ? `<div class="gift">Neu für Flimmi: ${fresh.map((o) => `${o.icon} ${o.title}`).join(', ')}</div>` : ''}
+      ${gift}${reward}
       <div class="actions">
         <button type="button" class="btn" data-act="home">Zur Karte</button>
         <button type="button" class="btn" data-act="again">Noch einmal</button>
@@ -1818,8 +2186,10 @@ function resultScreen(cfg) {
   if (fresh.length) { state.outfit = fresh[fresh.length - 1].id; save(); }
   let ready = false;
   t.after(1400, () => { ready = true; });
-  t.after(200, () => { Sound.fanfare(); confetti(view); });
-  t.after(1500, () => Sound.speak(finishLine(praise)));
+  t.after(200, () => { Sound.fanfare(); confetti(view, events.gift || events.reward ? 120 : 70); });
+  t.after(1500, () => Sound.speak(cfg.line || finishLine(praise)));
+  if (events.reward) t.after(4300, () => Sound.speak(LINES.reward));
+  else if (events.gift) t.after(4300, () => Sound.speak(LINES.gift));
   const run = (act) => {
     if (act === 'home') restThen(cfg.home);
     else if (act === 'again') restThen(cfg.again);
@@ -1855,10 +2225,10 @@ function bubbleScreen(level, back) {
       <div class="count">0 / ${BUBBLE_GOAL}</div>
     </header>
     <div class="sky-area"></div>
-    <div class="deck compact"><div class="kbd-slot"></div></div>
+    ${state.settings.keyboard ? '<div class="deck compact"><div class="kbd-slot"></div></div>' : ''}
   </section>`);
   const area = view.querySelector('.sky-area');
-  view.querySelector('.kbd-slot').appendChild(keyboard((ch) => press(ch)));
+  if (view.querySelector('.kbd-slot')) view.querySelector('.kbd-slot').appendChild(keyboard((ch) => press(ch)));
   const guide = fingerGuide(view.querySelector('.deck'));
   let live = [];
   let popped = 0;
@@ -1919,12 +2289,10 @@ function bubbleScreen(level, back) {
       over = true;
       state.hits += popped;
       state.errors += errors;
-      save();
-      const before = totalStars();
-      t.after(600, () => go(resultScreen({
-        sceneId: 'sky', title: 'Seifenblasen', stars: starsFor(popped, errors), icons: ['🫧', '✨', '🫧', '✨', '🫧'], before,
+      t.after(600, () => roundDone({
+        kind: 'bubbles', sceneId: 'sky', title: 'Seifenblasen', stars: starsFor(popped, errors), icons: ['🫧', '✨', '🫧', '✨', '🫧'],
         again: () => go(bubbleScreen(level, back)), home: back
-      })));
+      }));
     }
   }
 
@@ -1941,56 +2309,92 @@ function bubbleScreen(level, back) {
   };
 }
 
-// ---- screens.js ----
-// Menus: title, map, world, finger school, album, wardrobe and the parent panel.
+// ---- games.js ----
+// Starting every kind of round: world stages, sentences, review, finger school and the word games.
 
-const wordKey = (world, noun) => `${world.id}:${noun}`;
+const toMap = () => go(mapScreen());
+const wordItem = ({ entry: [article, noun, emoji], key }, extra) => ({ target: noun, say: `${article} ${noun}`, emoji, article, key, ...extra });
 
-function pickWords(world, stage) {
-  const maxLength = stage === 1 ? 5 : stage === 2 ? 9 : 99;
-  const pool = world.words.filter(([, noun]) => noun.length <= maxLength);
-  const known = ([, noun]) => state.words[wordKey(world, noun)] || 0;
-  return shuffle(pool).sort((a, b) => known(a) - known(b)).slice(0, WORDS_PER_ROUND);
+// Words for a round: due for review first, then the ones she has not collected yet, then the rest.
+function pickFrom(list, count) {
+  const rank = (w) => (isDue(w.key) ? 0 : state.words[w.key] ? 2 : 1);
+  return shuffle(list).sort((a, b) => rank(a) - rank(b)).slice(0, count);
+}
+
+function worldWords(world) {
+  return world.words.map((entry) => ({ world, entry, key: wordKey(world, entry[1]) }));
 }
 
 function startStage(world, stage) {
-  const words = pickWords(world, stage);
-  const items = words.map(([article, noun, emoji]) => {
-    const typeArticle = stage === 3;
-    return {
-      target: typeArticle ? `${article} ${noun}` : noun,
-      say: `${article} ${noun}`,
-      emoji, article, typeArticle,
-      hint: stage === 1 ? 'always' : stage === 2 ? 'later' : 'hidden',
-      strict: stage === 3 && state.settings.shiftNouns,
-      key: wordKey(world, noun),
-      level: stage
-    };
-  });
+  if (stage === 4) { startSentences(world); return; }
+  let pool = worldWords(world);
+  // Stage 1 starts with the shorter words; the later stages lean to the long ones.
+  if (stage === 1) pool = pool.filter((w) => w.entry[1].length <= 8);
+  if (stage === 2) pool = pool.filter((w) => w.entry[1].length >= 5);
+  const items = pickFrom(pool, WORDS_PER_ROUND).map((w) => wordItem(w, {
+    show: stage === 1 ? 'copy' : stage === 2 ? 'flash' : 'blind',
+    typeArticle: stage === 3,
+    target: stage === 3 ? `${w.entry[0]} ${w.entry[1]}` : w.entry[1],
+    strict: stage === 3 && state.settings.shiftNouns,
+    level: stage
+  }));
   go(playScreen({
     sceneId: world.id,
-    title: `${world.title} ${'★'.repeat(stage)}`,
-    items,
+    title: `${world.title} · ${STAGES[stage - 1].title}`,
+    items: maybeVisitor(items),
     onBack: () => go(worldScreen(world)),
-    onFinish: ({ stars }) => {
-      const before = totalStars();
-      const id = `${world.id}:${stage}`;
-      state.stages[id] = Math.max(state.stages[id] || 0, stars);
-      save();
-      go(resultScreen({
-        sceneId: world.id, title: world.title, stars, before,
-        icons: items.map((i) => i.emoji),
-        again: () => startStage(world, stage),
-        next: stage < 3 ? () => startStage(world, stage + 1) : null,
-        nextLabel: 'Nächste Stufe',
-        home: () => go(mapScreen())
-      }));
-    }
+    onFinish: ({ stars }) => roundDone({
+      kind: 'world', stars, sceneId: world.id, title: world.title,
+      store: (s) => { const id = `${world.id}:${stage}`; state.stages[id] = Math.max(state.stages[id] || 0, s); },
+      icons: items.map((i) => i.emoji),
+      again: () => startStage(world, stage),
+      next: stage < 4 ? () => startStage(world, stage + 1) : null,
+      nextLabel: 'Nächste Stufe',
+      home: toMap
+    })
+  }));
+}
+
+function startSentences(world) {
+  const items = shuffle(SENTENCES[world.id]).slice(0, 5).map(([s, emoji]) => ({ target: s, say: s, emoji, show: 'copy' }));
+  go(playScreen({
+    sceneId: world.id,
+    title: `${world.title} · Kleine Sätze`,
+    items,
+    intro: { title: 'Kleine Sätze', icon: '✏️', note: 'Schreib den ganzen Satz. Am Ende kommt ein Punkt.', say: LINES.saetze },
+    onBack: () => go(worldScreen(world)),
+    onFinish: ({ stars }) => roundDone({
+      kind: 'saetze', stars, sceneId: world.id, title: 'Kleine Sätze',
+      store: (s) => { const id = `${world.id}:4`; state.stages[id] = Math.max(state.stages[id] || 0, s); },
+      icons: items.map((i) => i.emoji),
+      again: () => startSentences(world),
+      home: toMap
+    })
+  }));
+}
+
+function startReview() {
+  let pool = dueWords();
+  const fresh = pool.length > 0;
+  if (!fresh) pool = allWords().filter((w) => strength(w.key) === 'weak');
+  if (!pool.length) pool = allWords().filter((w) => state.words[w.key]);
+  if (!pool.length) pool = allWords();
+  const items = pickFrom(pool, WORDS_PER_ROUND).map((w) => wordItem(w, { show: 'flash' }));
+  go(playScreen({
+    sceneId: 'sky',
+    title: 'Wiederholen',
+    items: maybeVisitor(items),
+    intro: { title: 'Wiederholen', icon: '🔁', note: fresh ? 'Diese Wörter üben wir heute noch einmal.' : 'Heute ist nichts fällig. Wir üben trotzdem ein bisschen.', say: fresh ? LINES.review : LINES.nothingDue },
+    onBack: toMap,
+    onFinish: ({ stars }) => roundDone({
+      kind: 'review', stars, sceneId: 'sky', title: 'Wiederholen',
+      icons: items.map((i) => i.emoji), again: startReview, home: toMap
+    })
   }));
 }
 
 function lessonItems(lesson) {
-  const withWord = (w) => ({ target: w, say: w, hint: 'always', strict: Boolean(lesson.shift) });
+  const withWord = (w) => ({ target: w, say: w, show: 'copy', strict: Boolean(lesson.shift) });
   if (lesson.shift) return shuffle(lesson.words).slice(0, 6).map(withWord);
   const fresh = [...lesson.keys];
   const learned = [...LESSONS.slice(0, lesson.id).map((l) => l.keys).join('')];
@@ -1998,8 +2402,7 @@ function lessonItems(lesson) {
   drills.push(fresh.length === 2 ? fresh[0] + fresh[1] + fresh[0] + fresh[1] : fresh.join(''));
   const mixes = lesson.words.length ? 2 : 5;
   for (let i = 0; i < mixes; i++) drills.push(shuffle([pick(fresh), pick(fresh), pick(learned), pick(learned)]).join(''));
-  const drillItems = drills.map((d) => ({ target: d, hint: 'always' }));
-  return drillItems.concat(shuffle(lesson.words).slice(0, 5).map(withWord));
+  return drills.map((d) => ({ target: d, show: 'copy' })).concat(shuffle(lesson.words).slice(0, 5).map(withWord));
 }
 
 function startLesson(lesson) {
@@ -2011,21 +2414,118 @@ function startLesson(lesson) {
     intro: { title: lesson.title, keys: lesson.keys, note: lesson.note },
     onBack: () => go(schoolScreen()),
     onFinish: ({ stars }) => {
-      const before = totalStars();
-      state.lessons[lesson.id] = Math.max(state.lessons[lesson.id] || 0, stars);
-      save();
       const next = LESSONS.find((l) => l.id === lesson.id + 1);
-      go(resultScreen({
-        sceneId: 'sky', title: lesson.title, stars, before,
+      roundDone({
+        kind: 'lesson', stars, sceneId: 'sky', title: lesson.title,
+        store: (s) => { state.lessons[lesson.id] = Math.max(state.lessons[lesson.id] || 0, s); },
         icons: ['🌟', '🎈', '🌸', '🎀', '🌟'],
         again: () => startLesson(lesson),
         next: next ? () => startLesson(next) : null,
         nextLabel: 'Nächste Lektion',
         home: () => go(schoolScreen())
-      }));
+      });
     }
   }));
 }
+
+const nextLesson = () => LESSONS.find((l) => !state.lessons[l.id]) || LESSONS[LESSONS.length - 1];
+
+// The world round the day plan suggests: the world with the fewest stars, its first stage below three stars.
+function suggestedWorldRound() {
+  const stars = (w) => STAGES.reduce((n, s) => n + (state.stages[`${w.id}:${s.n}`] || 0), 0);
+  const world = [...WORLDS].sort((a, b) => stars(a) - stars(b))[0];
+  const stage = STAGES.find((s) => (state.stages[`${world.id}:${s.n}`] || 0) < 3 && s.n < 4) || STAGES[0];
+  startStage(world, stage.n);
+}
+
+// ---------- Word games ----------
+
+function gameRound(id, items, intro) {
+  const g = GAMES[id];
+  go(playScreen({
+    sceneId: 'sky',
+    title: g.title,
+    items,
+    intro: { title: g.title, icon: g.icon, note: intro.note, say: intro.say },
+    onBack: toMap,
+    onFinish: (result) => intro.finish(result)
+  }));
+}
+
+function storeGame(id) {
+  return (s) => { state.games[id] = Math.max(state.games[id] || 0, s); };
+}
+
+function startArtikel() {
+  const items = pickFrom(allWords(), 8).map(({ entry: [article, noun, emoji], key }) => ({
+    target: article, after: noun, say: `${article} ${noun}`, emoji, article, options: true, show: 'blind'
+  }));
+  gameRound('artikel', items, {
+    note: 'Schau das Bild an und schreib der, die oder das.', say: LINES.artikel,
+    finish: ({ stars }) => roundDone({
+      kind: 'artikel', stars, store: storeGame('artikel'), sceneId: 'sky', title: GAMES.artikel.title,
+      icons: items.map((i) => i.emoji), again: startArtikel, home: toMap
+    })
+  });
+}
+
+function startDiktat() {
+  const items = pickFrom(allWords(), 6).map((w) => wordItem(w, { show: 'blind', hidePicture: true }));
+  gameRound('diktat', items, {
+    note: 'Hör gut zu und schreib das Wort. Mit 🔊 hörst du es noch einmal.', say: LINES.diktat,
+    finish: ({ stars }) => roundDone({
+      kind: 'diktat', stars, store: storeGame('diktat'), sceneId: 'sky', title: GAMES.diktat.title,
+      icons: items.map((i) => i.emoji), again: startDiktat, home: toMap
+    })
+  });
+}
+
+function startGross() {
+  const words = shuffle([...shuffle(CASE_WORDS.big).slice(0, 4), ...shuffle(CASE_WORDS.small).slice(0, 4)]);
+  const items = words.map(([w, emoji]) => ({ target: w, display: w.toLowerCase(), say: w, emoji, show: 'copy', caseStrict: true, label: 'Groß oder klein?' }));
+  gameRound('gross', items, {
+    note: 'Namenwörter schreibt man groß: der Hase → Hase. Tunwörter und Wiewörter klein: laufen, rot.', say: LINES.gross,
+    finish: ({ stars }) => roundDone({
+      kind: 'gross', stars, store: storeGame('gross'), sceneId: 'sky', title: GAMES.gross.title,
+      icons: items.map((i) => i.emoji), again: startGross, home: toMap
+    })
+  });
+}
+
+function startExam() {
+  const collected = allWords().filter((w) => state.words[w.key]);
+  const pool = collected.length >= EXAM_SIZE ? collected : allWords();
+  const items = shuffle(pool).slice(0, EXAM_SIZE).map((w) => wordItem(w, { show: 'blind' }));
+  gameRound('exam', items, {
+    note: 'Zehn Wörter aus allen Welten, nur mit Bild und Stimme. Ab 8 richtigen gibt es Gold!', say: LINES.exam,
+    finish: ({ stars, perItem }) => {
+      const right = perItem.filter((r) => r.clean).length;
+      const gold = right >= EXAM_GOLD;
+      if (gold) state.gold = (state.gold || 0) + 1;
+      roundDone({
+        kind: 'exam', stars, store: storeGame('exam'), sceneId: 'sky', title: GAMES.exam.title,
+        line: gold ? LINES.gold : LINES.almost,
+        extra: `<div class="score ${gold ? 'gold' : ''}"><b>${right}</b> von ${EXAM_SIZE} richtig${gold ? '<span class="medal">🥇</span>' : ''}</div>`,
+        icons: items.map((i) => i.emoji), again: startExam, home: toMap
+      });
+    }
+  });
+}
+
+// Starts what a tile of the day plan or of the game row stands for.
+function startKind(kind) {
+  const run = {
+    review: startReview, world: suggestedWorldRound, lesson: () => startLesson(nextLesson()),
+    saetze: () => startSentences(pick(WORLDS)), bubbles: () => go(bubbleMenu()),
+    artikel: startArtikel, diktat: startDiktat, gross: startGross, exam: startExam
+  }[kind];
+  if (run) run();
+}
+
+// ---- screens.js ----
+// Menus: title, map, world, finger school, album, wardrobe and the parent panel.
+
+const worldStars = (w) => STAGES.reduce((n, s) => n + (state.stages[`${w.id}:${s.n}`] || 0), 0);
 
 function titleScreen() {
   const view = el(`<section class="screen title">
@@ -2057,8 +2557,41 @@ function titleScreen() {
   };
 }
 
+function planPanel() {
+  const plan = todayPlan();
+  const all = plan.done.every(Boolean);
+  const giftText = plan.gift
+    ? plan.gift.visitor ? `${plan.gift.visitor[2]} ${plan.gift.visitor[1]} ist eingezogen!` : '3 Bonussterne ⭐'
+    : 'Ein Geschenk wartet';
+  return `<section class="today ${all ? 'all' : ''}">
+    <h2>Heute</h2>
+    <div class="plan">
+      ${plan.kinds.map((k, i) => `
+        <button type="button" class="plan-tile ${plan.done[i] ? 'done' : ''}" data-act="plan:${k}" style="--i:${i}">
+          <span class="plan-icon">${plan.done[i] ? '✓' : PLAN_INFO[k].icon}</span>
+          <b>${PLAN_INFO[k].title}</b>
+        </button>`).join('')}
+      <div class="plan-gift ${all ? 'open' : ''}"><span>${all ? '🎉' : '🎁'}</span><em>${giftText}</em></div>
+    </div>
+  </section>`;
+}
+
+function rewardBanner() {
+  const r = state.reward;
+  if (!r) return '';
+  const done = r.count >= r.goal;
+  return `<section class="reward ${done ? 'done' : ''}">
+    <span class="reward-icon">${done ? '🏆' : '🎁'}</span>
+    <div><b>${escapeHtml(r.text)}</b>
+      <em>${done ? 'Geschafft! Zeig es Mama oder Papa.' : `Noch ${r.goal - r.count} Runden mit drei Sternen`}</em>
+      <span class="reward-dots">${Array.from({ length: r.goal }, (_, i) => `<i class="${i < r.count ? 'on' : ''}"></i>`).join('')}</span>
+    </div>
+  </section>`;
+}
+
 function mapScreen() {
-  const worldStars = (w) => STAGES.reduce((n, s) => n + (state.stages[`${w.id}:${s.n}`] || 0), 0);
+  const due = dueWords().length;
+  const gameTile = (id, extra = '') => `<button type="button" class="extra game" data-act="game:${id}"><span>${GAMES[id].icon}</span><b>${GAMES[id].title}</b><em>${extra || GAMES[id].note}</em></button>`;
   const view = el(`<section class="screen map">
     <div class="backdrop">${scene('sky')}</div>
     <header class="bar">
@@ -2069,16 +2602,22 @@ function mapScreen() {
       <button type="button" class="round" data-act="full" aria-label="Vollbild">⛶</button>
     </header>
     <div class="scroll">
+      <div class="top-row">${planPanel()}${rewardBanner()}</div>
       <div class="worlds">
         ${WORLDS.map((w, i) => `
           <button type="button" class="world" data-act="world:${w.id}" style="--tint:${w.tint};--i:${i}">
             <span class="world-art">${scene(w.id, '150 40 900 560')}</span>
             <span class="world-icon">${w.icon}</span>
             <span class="world-name">${w.title}</span>
-            <span class="mini-stars">${starRow(worldStars(w), 9)}</span>
+            <span class="mini-stars">${starRow(worldStars(w), 12)}</span>
           </button>`).join('')}
       </div>
       <div class="extras">
+        ${gameTile('artikel')}
+        ${gameTile('diktat')}
+        ${gameTile('gross')}
+        ${gameTile('exam', `🥇 × ${state.gold || 0}`)}
+        <button type="button" class="extra review" data-act="review"><span>🔁</span><b>Wiederholen</b><em>${due ? `${due} Wörter heute` : 'Heute nichts fällig'}</em></button>
         <button type="button" class="extra school" data-act="school"><span>✋</span><b>Fingerschule</b><em>${Object.keys(state.lessons).length} / ${LESSONS.length}</em></button>
         <button type="button" class="extra soap-link" data-act="bubbles"><span>🫧</span><b>Seifenblasen</b><em>Finde die Taste</em></button>
         <button type="button" class="extra parents" aria-label="Для родителей: удерживайте"><span>⚙️</span><b>Для родителей</b><em>удерживайте</em></button>
@@ -2102,6 +2641,9 @@ function mapScreen() {
     cleanup: release,
     onClick(act) {
       if (act.startsWith('world:')) go(worldScreen(WORLDS.find((w) => w.id === act.slice(6))));
+      else if (act.startsWith('plan:')) startKind(act.slice(5));
+      else if (act.startsWith('game:')) startKind(act.slice(5));
+      else if (act === 'review') startReview();
       else if (act === 'school') go(schoolScreen());
       else if (act === 'bubbles') go(bubbleMenu());
       else if (act === 'album') go(albumScreen(WORLDS[0].id));
@@ -2117,7 +2659,7 @@ function mapScreen() {
 }
 
 function worldScreen(world) {
-  const open = (n) => state.settings.unlockAll || n === 1 || Boolean(state.stages[`${world.id}:${n - 1}`]);
+  const open = (s) => state.settings.unlockAll || s.n === 1 || Boolean(state.stages[`${world.id}:${s.after || s.n - 1}`]);
   const collected = world.words.filter(([, noun]) => state.words[wordKey(world, noun)]).length;
   const view = el(`<section class="screen world-view">
     <div class="backdrop">${scene(world.id)}</div>
@@ -2130,8 +2672,8 @@ function worldScreen(world) {
       <div class="world-buddy"><div class="say-bubble show">${world.intro}</div>${flimmi('idle', state.outfit)}</div>
       <div class="stages">
         ${STAGES.map((s) => `
-          <button type="button" class="stage-card" data-act="stage:${s.n}" aria-disabled="${!open(s.n)}" style="--tint:${world.tint};--i:${s.n}">
-            <span class="num">${open(s.n) ? s.n : '🔒'}</span>
+          <button type="button" class="stage-card" data-act="stage:${s.n}" aria-disabled="${!open(s)}" style="--tint:${world.tint};--i:${s.n}">
+            <span class="num">${open(s) ? s.n : '🔒'}</span>
             <b>${s.title}</b>
             <em>${s.text}</em>
             <span class="mini-stars">${starRow(state.stages[`${world.id}:${s.n}`] || 0)}</span>
@@ -2139,7 +2681,7 @@ function worldScreen(world) {
       </div>
     </div>
   </section>`);
-  const choose = (n) => { if (open(n)) startStage(world, n); };
+  const choose = (n) => { if (open(STAGES[n - 1])) startStage(world, n); };
   return {
     el: view,
     say: world.intro,
@@ -2150,7 +2692,7 @@ function worldScreen(world) {
     },
     onKey(input) {
       if (input.type === 'esc') go(mapScreen());
-      if (input.type === 'enter') choose(STAGES.map((s) => s.n).filter(open).pop());
+      if (input.type === 'enter') choose(STAGES.filter((s) => s.n < 4 && open(s)).pop().n);
     }
   };
 }
@@ -2220,37 +2762,44 @@ function bubbleMenu() {
   };
 }
 
-function albumScreen(worldId) {
-  const world = WORLDS.find((w) => w.id === worldId);
+function albumScreen(pageId) {
+  const visitors = pageId === 'visitors';
+  const world = WORLDS.find((w) => w.id === pageId);
+  const caught = VISITORS.filter(([, n]) => state.visitors[n]).length;
+  const sticker = (article, noun, emoji, i, owned, level) => (owned
+    ? `<button type="button" class="sticker" data-act="word:${i}" style="--tilt:${((i * 37) % 7) - 3}deg"><span class="emoji">${emoji}</span><span class="label art-${article}"><small>${article}</small> ${noun}</span>${level ? `<span class="mini-stars">${starRow(level)}</span>` : ''}</button>`
+    : `<div class="sticker empty"><span class="emoji">${emoji}</span><span class="label">?</span></div>`);
+  const entries = visitors ? VISITORS : world.words;
   const view = el(`<section class="screen album">
-    <div class="backdrop">${scene(world.id)}</div>
+    <div class="backdrop">${scene(visitors ? 'zoo' : world.id)}</div>
     <header class="bar">
       <button type="button" class="round" data-act="back" aria-label="Zurück">←</button>
       <div class="bar-title">📒 Mein Album</div>
-      <div class="tabs">${WORLDS.map((w) => `<button type="button" class="tab ${w.id === worldId ? 'on' : ''}" data-act="tab:${w.id}" aria-label="${w.title}">${w.icon}</button>`).join('')}</div>
+      <div class="tabs">
+        ${WORLDS.map((w) => `<button type="button" class="tab ${w.id === pageId ? 'on' : ''}" data-act="tab:${w.id}" aria-label="${w.title}">${w.icon}</button>`).join('')}
+        <button type="button" class="tab ${visitors ? 'on' : ''}" data-act="tab:visitors" aria-label="Besuch">🐾</button>
+      </div>
     </header>
     <div class="scroll">
       <div class="page">
-        <h2>${world.title}</h2>
+        <h2>${visitors ? `Besuch <small>${caught} / ${VISITORS.length} · 🥇 × ${state.gold || 0}</small>` : world.title}</h2>
+        ${visitors ? '<p class="page-note">Manchmal kommt beim Spielen ein Gast vorbei. Schreib seinen Namen, dann zieht er hier ein.</p>' : ''}
         <div class="stickers">
-          ${world.words.map(([article, noun, emoji], i) => {
-            const level = state.words[wordKey(world, noun)] || 0;
-            return level
-              ? `<button type="button" class="sticker" data-act="word:${i}" style="--tilt:${((i * 37) % 7) - 3}deg"><span class="emoji">${emoji}</span><span class="label art-${article}"><small>${article}</small> ${noun}</span><span class="mini-stars">${starRow(level)}</span></button>`
-              : `<div class="sticker empty"><span class="emoji">${emoji}</span><span class="label">?</span></div>`;
-          }).join('')}
+          ${entries.map(([article, noun, emoji], i) => (visitors
+            ? sticker(article, noun, emoji, i, state.visitors[noun], 0)
+            : sticker(article, noun, emoji, i, state.words[wordKey(world, noun)], state.words[wordKey(world, noun)]))).join('')}
         </div>
       </div>
     </div>
   </section>`);
   return {
     el: view,
-    say: worldId === WORLDS[0].id ? LINES.album : '',
+    say: pageId === WORLDS[0].id ? LINES.album : '',
     onClick(act, button) {
       if (act === 'back') go(mapScreen());
       else if (act.startsWith('tab:')) go(albumScreen(act.slice(4)));
       else if (act.startsWith('word:')) {
-        const [article, noun] = world.words[Number(act.slice(5))];
+        const [article, noun] = entries[Number(act.slice(5))];
         Sound.speak(`${article} ${noun}`, true);
         button.classList.remove('wiggle');
         void button.offsetWidth;
@@ -2302,9 +2851,15 @@ function wardrobeScreen() {
 function parentScreen() {
   const s = state.settings;
   const toggle = (id, text) => `<label class="toggle"><input type="checkbox" id="set-${id}" data-set="${id}" ${s[id] ? 'checked' : ''}><span>${text}</span></label>`;
-  const allWords = WORLDS.reduce((n, w) => n + w.words.length, 0);
+  const total = WORLDS.reduce((n, w) => n + w.words.length, 0);
   const accuracy = state.hits ? Math.round((state.hits / (state.hits + state.errors)) * 100) : null;
   const hard = Object.entries(state.misses).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const tracked = allWords().filter((w) => state.boxes[w.key]);
+  const groups = { strong: [], mixed: [], weak: [] };
+  tracked.forEach((w) => groups[strength(w.key)].push(w));
+  const named = (list) => list.map((w) => `${w.entry[0]} ${w.entry[1]}`).join(', ');
+  const art = state.articles.all ? Math.round((state.articles.ok / state.articles.all) * 100) : null;
+  const r = state.reward;
   const view = el(`<section class="screen parent" lang="ru">
     <header class="bar">
       <button type="button" class="round" data-act="back" aria-label="Назад">←</button>
@@ -2313,11 +2868,38 @@ function parentScreen() {
     <div class="scroll">
       <div class="sheet">
         <section>
+          <h3>Как идут дела</h3>
+          ${tracked.length ? `
+          <div class="levels">
+            <div class="lvl strong"><b>${groups.strong.length}</b><span>знает уверенно</span></div>
+            <div class="lvl mixed"><b>${groups.mixed.length}</b><span>стоит повторить</span></div>
+            <div class="lvl weak"><b>${groups.weak.length}</b><span>разобрать вместе</span></div>
+          </div>
+          ${groups.weak.length ? `<p><b>Разобрать вместе:</b> ${escapeHtml(named(groups.weak))}</p>` : ''}
+          ${groups.mixed.length ? `<p><b>Повторить:</b> ${escapeHtml(named(groups.mixed))}</p>` : ''}
+          <p>Сегодня на повторение: <b>${dueWords().length}</b> слов. Слово с ошибкой возвращается завтра, без ошибок — через 3 дня, неделю, две недели и месяц.</p>`
+          : '<p>Пока нет данных: они появятся после первых раундов.</p>'}
+          <p>Артикли в игре «Der, die oder das?»: <b>${art === null ? 'ещё не играла' : `${art}% с первого раза`}</b>. Золотых медалей за «Prüfung»: <b>${state.gold || 0}</b>.</p>
+        </section>
+        <section>
+          <h3>Награда</h3>
+          ${r ? `<p>Сейчас: <b>${escapeHtml(r.text)}</b>, выполнено ${Math.min(r.count, r.goal)} из ${r.goal} раундов на три звезды${r.count >= r.goal ? ' 🎉' : ''}.</p>
+            <button type="button" class="btn" data-act="reward-clear">Убрать награду</button>` : '<p>Назначьте настоящую награду своими словами. Ребёнок видит её на карте и кружочки прогресса. Считаются раунды, пройденные на три звезды.</p>'}
+          <label class="select">Награда (видна ребёнку)
+            <input type="text" id="reward-text" maxlength="60" placeholder="Eis essen gehen">
+          </label>
+          <label class="select">Сколько раундов на три звезды
+            <select id="reward-goal">${[3, 5, 7, 10, 15, 20].map((n) => `<option value="${n}" ${n === 7 ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          </label>
+          <button type="button" class="btn" data-act="reward-set">${r ? 'Заменить награду' : 'Назначить награду'}</button>
+        </section>
+        <section>
           <h3>Настройки</h3>
           ${toggle('effects', 'Звуки')}
-          ${toggle('voice', 'Немецкий голос читает слова')}
-          ${toggle('shiftNouns', 'На уровне «Aus dem Kopf» требовать заглавную букву через Shift')}
-          ${toggle('unlockAll', 'Открыть все уровни, уроки и наряды')}
+          ${toggle('voice', 'Немецкий голос')}
+          ${toggle('keyboard', 'Клавиатура и подсказки на экране (подсветка клавиши и пальца)')}
+          ${toggle('shiftNouns', 'На ступени «Aus dem Kopf» требовать заглавную букву через Shift')}
+          ${toggle('unlockAll', 'Открыть все ступени, уроки и наряды')}
           ${toggle('rest', 'Напоминать об отдыхе после 10 минут набора')}
           <label class="select">Что напечатано на клавишах
             <select id="set-layout" data-set="layout">
@@ -2335,11 +2917,11 @@ function parentScreen() {
         <section>
           <h3>Проверка голоса</h3>
           <button type="button" class="btn" data-act="voice">Сказать «Guten Morgen»</button>
-          <p class="voices"></p>
+          <p>Все ${VOICE_FILES.size} фраз записаны заранее немецким нейроголосом и звучат одинаково на любом устройстве. Если звука нет, проверьте громкость и беззвучный режим планшета.</p>
         </section>
         <section>
-          <h3>Успехи</h3>
-          <p>Собрано слов: <b>${Object.keys(state.words).length}</b> из ${allWords}. Пройдено уроков: <b>${Object.keys(state.lessons).length}</b> из ${LESSONS.length}.</p>
+          <h3>Статистика</h3>
+          <p>Собрано слов: <b>${Object.keys(state.words).length}</b> из ${total}. Гостей: <b>${VISITORS.filter(([, n]) => state.visitors[n]).length}</b> из ${VISITORS.length}. Пройдено уроков: <b>${Object.keys(state.lessons).length}</b> из ${LESSONS.length}.</p>
           <p>Верных нажатий: <b>${accuracy === null ? 'пока нет данных' : `${accuracy}%`}</b>. Время набора: <b>${Math.round(state.seconds / 60)} мин</b>.</p>
           <p>Чаще всего ошибки на: <b>${hard.length ? hard.map(([c, n]) => `${c === ' ' ? 'пробел' : c.toUpperCase()} (${n})`).join(', ') : 'пока нет данных'}</b></p>
         </section>
@@ -2350,12 +2932,6 @@ function parentScreen() {
       </div>
     </div>
   </section>`);
-
-  const voices = () => {
-    view.querySelector('.voices').textContent =
-      `Все ${VOICE_FILES.size} фраз записаны заранее немецким нейроголосом и звучат одинаково на любом устройстве. Если звука нет, проверьте громкость и беззвучный режим планшета.`;
-  };
-  voices();
 
   view.addEventListener('change', (e) => {
     const id = e.target.dataset.set;
@@ -2370,8 +2946,19 @@ function parentScreen() {
     el: view,
     onClick(act, button) {
       if (act === 'back') go(mapScreen());
-      else if (act === 'voice') { voices(); Sound.speak(LINES.test, true); }
-      else if (act === 'reset') {
+      else if (act === 'voice') Sound.speak(LINES.test, true);
+      else if (act === 'reward-set') {
+        const text = view.querySelector('#reward-text').value.trim();
+        if (!text) { toast('Напишите, какая будет награда'); view.querySelector('#reward-text').focus(); return; }
+        state.reward = { text, goal: Number(view.querySelector('#reward-goal').value), count: 0 };
+        save();
+        go(parentScreen());
+        toast('Награда назначена');
+      } else if (act === 'reward-clear') {
+        state.reward = null;
+        save();
+        go(parentScreen());
+      } else if (act === 'reset') {
         if (!armed) {
           armed = true;
           button.textContent = 'Нажмите ещё раз, чтобы стереть';
@@ -2394,7 +2981,6 @@ function parentScreen() {
 }
 
 applySettings();
-if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
 go(titleScreen());
 
 </script>
